@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoAmb — Monitoramento Ambiental</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ───────────────────────────────────────────────────
+   DESIGN TOKENS — tema claro
+─────────────────────────────────────────────────── */
+:root{
+  /* fundos */
+  --bg:        #f5f6f8;
+  --bg2:       #ffffff;
+  --surf:      #ffffff;
+  --surf2:     #f8f9fb;
+  --surf3:     #f0f2f5;
+
+  /* bordas */
+  --bdr:       #e4e7ec;
+  --bdr2:      #d0d5dd;
+  --bdr3:      #a9b4c2;
+
+  /* textos */
+  --tx:        #111827;
+  --tx2:       #4b5563;
+  --tx3:       #9ca3af;
+  --tx-inv:    #ffffff;
+
+  /* acento — azul profissional */
+  --ac:        #2563eb;
+  --ac-lt:     #eff6ff;
+  --ac-bd:     #bfdbfe;
+  --ac-hv:     #1d4ed8;
+
+  /* status */
+  --green:     #16a34a; --green-lt:#dcfce7; --green-bd:#bbf7d0;
+  --red:       #dc2626; --red-lt:  #fee2e2; --red-bd:  #fecaca;
+  --warn:      #d97706; --warn-lt: #fef3c7; --warn-bd: #fde68a;
+  --blue:      #2563eb; --blue-lt: #eff6ff; --blue-bd: #bfdbfe;
+  --purple:    #7c3aed; --purple-lt:#ede9fe; --purple-bd:#ddd6fe;
+  --teal:      #0d9488; --teal-lt: #ccfbf1; --teal-bd: #99f6e4;
+  --orange:    #ea580c; --orange-lt:#ffedd5; --orange-bd:#fed7aa;
+  --sky:       #0284c7; --sky-lt:  #e0f2fe; --sky-bd:  #bae6fd;
+  --gray:      #374151; --gray-lt: #f3f4f6; --gray-bd: #e5e7eb;
+
+  --nav-w:     240px;
+  --nav-c:     56px;
+  --hdr:       52px;
+  --r:         6px;
+  --rl:        10px;
+  --rxl:       14px;
+  --sh:        0 1px 4px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+  --sh2:       0 4px 24px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+  --tr:        .18s ease;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  font-size:13.5px;
+  line-height:1.6;
+  overflow:hidden;
+}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surf3)}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--bdr3)}
+
+/* ───────────────────────────────────────────────────
+   AUTH SCREEN
+─────────────────────────────────────────────────── */
+#auth-screen{
+  position:fixed;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg);z-index:9000;overflow-y:auto;padding:1.5rem;
+}
+.auth-box{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--rxl);padding:2.5rem 2.25rem;
+  width:100%;max-width:400px;box-shadow:var(--sh2);
+}
+.auth-wordmark{
+  font-size:1.4rem;font-weight:700;color:var(--ac);
+  letter-spacing:-.03em;text-align:center;margin-bottom:.25rem;
+}
+.auth-tagline{font-size:12px;color:var(--tx3);text-align:center;margin-bottom:2rem;letter-spacing:.04em;text-transform:uppercase;}
+.auth-tabs{display:flex;gap:2px;background:var(--surf3);border:1px solid var(--bdr);border-radius:var(--r);padding:3px;margin-bottom:1.5rem;}
+.auth-tab{flex:1;text-align:center;padding:.42rem;border-radius:5px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--tx2);transition:all .15s;}
+.auth-tab.active{background:var(--surf);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.auth-title{font-size:1rem;font-weight:700;color:var(--tx);margin-bottom:.25rem;}
+.auth-sub{font-size:12px;color:var(--tx3);margin-bottom:1.5rem;}
+.auth-err{background:var(--red-lt);border:1px solid var(--red-bd);border-radius:var(--r);padding:.55rem .875rem;font-size:12px;color:var(--red);display:none;margin-bottom:.875rem;}
+.auth-err.show{display:block;}
+.auth-field{display:flex;flex-direction:column;gap:4px;margin-bottom:.875rem;}
+.auth-field label{font-size:11px;font-weight:600;color:var(--tx2);letter-spacing:.05em;text-transform:uppercase;}
+.auth-field input,.auth-field select{
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--r);
+  padding:.6rem .875rem;color:var(--tx);font-size:13.5px;outline:none;
+  font-family:'Inter',sans-serif;transition:border .15s,box-shadow .15s;width:100%;
+}
+.auth-field input:focus,.auth-field select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.auth-btn{
+  width:100%;padding:.65rem;background:var(--ac);color:var(--tx-inv);
+  border:none;border-radius:var(--r);font-size:13.5px;font-weight:600;
+  cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:.01em;
+  transition:all .15s;box-shadow:0 2px 8px rgba(37,99,235,.2);margin-top:.25rem;
+}
+.auth-btn:hover{background:var(--ac-hv);box-shadow:0 4px 16px rgba(37,99,235,.3);}
+.auth-divider{display:flex;align-items:center;gap:.75rem;margin:.875rem 0;color:var(--tx3);font-size:11px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.demo-btn{
+  width:100%;padding:.55rem;background:var(--surf2);border:1px solid var(--bdr);
+  border-radius:var(--r);font-size:12.5px;font-weight:600;color:var(--tx2);
+  cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;
+}
+.demo-btn:hover{background:var(--surf3);color:var(--tx);border-color:var(--bdr2);}
+.auth-cfg-link{
+  margin-top:1.25rem;text-align:center;font-size:11.5px;
+  color:var(--tx3);cursor:pointer;transition:color .15s;
+  background:none;border:none;width:100%;font-family:'Inter',sans-serif;
+}
+.auth-cfg-link:hover{color:var(--ac);}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--bdr2);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:4px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+
+/* ───────────────────────────────────────────────────
+   CONFIG MODAL (Supabase)
+─────────────────────────────────────────────────── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(3px);z-index:9500;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.overlay.hidden{display:none;}
+.cfg-box{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rxl);
+  padding:2rem;width:100%;max-width:540px;box-shadow:var(--sh2);
+  position:relative;max-height:92vh;overflow-y:auto;
+}
+.cfg-title{font-size:1rem;font-weight:700;color:var(--tx);margin-bottom:.25rem;}
+.cfg-sub{font-size:12px;color:var(--tx3);margin-bottom:1.5rem;}
+.cfg-section{margin-bottom:1.125rem;padding:1rem;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rl);}
+.cfg-section-title{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tx2);margin-bottom:.75rem;font-family:'JetBrains Mono',monospace;}
+.cfg-field{display:flex;flex-direction:column;gap:4px;margin-bottom:.75rem;}
+.cfg-field:last-child{margin-bottom:0;}
+.cfg-field label{font-size:10.5px;font-weight:600;color:var(--tx2);letter-spacing:.05em;text-transform:uppercase;}
+.cfg-field input,.cfg-field select{background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--r);padding:.55rem .8rem;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:12px;outline:none;transition:border .15s,box-shadow .15s;width:100%;}
+.cfg-field input:focus,.cfg-field select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.cfg-status{display:flex;align-items:center;gap:.5rem;padding:.55rem .875rem;border-radius:var(--r);font-size:12px;font-weight:500;margin-bottom:1rem;border:1px solid;}
+.cfg-status.ok{background:var(--green-lt);border-color:var(--green-bd);color:var(--green);}
+.cfg-status.err{background:var(--red-lt);border-color:var(--red-bd);color:var(--red);}
+.cfg-status.local{background:var(--warn-lt);border-color:var(--warn-bd);color:var(--warn);}
+.cfg-info{padding:.625rem .875rem;background:var(--blue-lt);border:1px solid var(--blue-bd);border-radius:var(--r);font-size:11.5px;color:var(--blue);line-height:1.65;margin-bottom:.875rem;}
+.cfg-info code{background:rgba(37,99,235,.1);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.cfg-link{color:var(--ac);text-decoration:none;font-weight:600;}
+.cfg-link:hover{text-decoration:underline;}
+.btn-row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.125rem;padding-top:.875rem;border-top:1px solid var(--bdr);}
+
+/* ───────────────────────────────────────────────────
+   APP SHELL
+─────────────────────────────────────────────────── */
+#app{display:flex;height:100vh;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:var(--nav-w);
+  background:var(--surf);
+  border-right:1px solid var(--bdr);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:200;overflow:hidden;
+  transition:width var(--tr);
+}
+.sidebar.collapsed{width:var(--nav-c);}
+
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:199;}
+.sb-overlay.active{display:block;}
+
+.sb-head{
+  display:flex;align-items:center;gap:10px;
+  padding:0 .875rem;height:var(--hdr);
+  border-bottom:1px solid var(--bdr);flex-shrink:0;overflow:hidden;
+  position:relative;
+}
+.sb-wordmark{font-size:.95rem;font-weight:700;color:var(--ac);letter-spacing:-.02em;white-space:nowrap;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-wordmark{opacity:0;pointer-events:none;}
+.sb-toggle{
+  position:absolute;right:-10px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;border-radius:50%;
+  background:var(--surf);border:1px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:9px;color:var(--tx2);
+  transition:all .15s;z-index:10;box-shadow:var(--sh);
+}
+.sb-toggle:hover{background:var(--surf3);color:var(--ac);}
+.sidebar.collapsed .sb-toggle{transform:translateY(-50%) rotate(180deg);}
+
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:.5rem 0;}
+
+.sb-section{
+  padding:.625rem .875rem .2rem;
+  font-size:9.5px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--tx3);
+  font-family:'JetBrains Mono',monospace;
+  white-space:nowrap;overflow:hidden;
+  transition:opacity var(--tr),height var(--tr),padding var(--tr);
+}
+.sidebar.collapsed .sb-section{opacity:0;height:0;padding-top:0;padding-bottom:0;}
+
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:.52rem .875rem;
+  margin:1px .375rem;border-radius:var(--r);
+  cursor:pointer;color:var(--tx2);font-size:13px;font-weight:500;
+  transition:all .12s;border:none;background:none;
+  width:calc(100% - .75rem);text-align:left;
+  white-space:nowrap;overflow:hidden;position:relative;
+}
+.sb-item:hover{background:var(--surf3);color:var(--tx);}
+.sb-item.active{background:var(--ac-lt);color:var(--ac);font-weight:600;}
+.sb-item.active::before{content:'';position:absolute;left:0;top:25%;height:50%;width:3px;background:var(--ac);border-radius:0 3px 3px 0;}
+
+.sb-ico{width:16px;height:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.sb-ico svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;}
+
+.sb-lbl{flex:1;overflow:hidden;white-space:nowrap;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-lbl{opacity:0;}
+
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;font-family:'JetBrains Mono',monospace;flex-shrink:0;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-badge{opacity:0;}
+
+.sb-tip{
+  position:absolute;left:calc(var(--nav-c) + 6px);top:50%;transform:translateY(-50%);
+  background:var(--tx);color:var(--tx-inv);border-radius:var(--r);
+  padding:.3rem .7rem;font-size:11.5px;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .15s;z-index:300;
+  box-shadow:var(--sh);
+}
+.sidebar.collapsed .sb-item:hover .sb-tip{opacity:1;}
+
+.sb-foot{
+  border-top:1px solid var(--bdr);padding:.75rem .875rem;flex-shrink:0;overflow:hidden;
+}
+.sb-user{display:flex;align-items:center;gap:9px;padding:.4rem .5rem;border-radius:var(--r);cursor:pointer;transition:background .12s;}
+.sb-user:hover{background:var(--surf3);}
+.sb-av{width:28px;height:28px;border-radius:7px;background:var(--ac-lt);border:1px solid var(--ac-bd);color:var(--ac);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-uinfo{overflow:hidden;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-uinfo{opacity:0;}
+.sb-uname{font-size:12.5px;font-weight:600;color:var(--tx);white-space:nowrap;}
+.sb-urole{font-size:10.5px;color:var(--tx3);white-space:nowrap;}
+.sb-umenu{display:none;gap:4px;padding:.375rem 0 0;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-umenu{opacity:0;pointer-events:none;}
+.sb-ua{flex:1;padding:.32rem .5rem;background:none;border:1px solid var(--bdr);border-radius:5px;cursor:pointer;color:var(--tx2);font-size:11px;font-family:'Inter',sans-serif;font-weight:500;transition:all .12s;white-space:nowrap;text-align:center;}
+.sb-ua:hover{background:var(--surf3);color:var(--tx);border-color:var(--bdr2);}
+.sb-ua.danger:hover{background:var(--red-lt);color:var(--red);border-color:var(--red-bd);}
+.sb-conn{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--tx3);font-family:'JetBrains Mono',monospace;padding:.3rem .5rem;transition:opacity var(--tr);}
+.sidebar.collapsed .sb-conn{opacity:0;}
+.dot-ok{width:5px;height:5px;border-radius:50%;background:var(--green);}
+.dot-local{width:5px;height:5px;border-radius:50%;background:var(--warn);}
+
+/* ── MAIN ── */
+.main{margin-left:var(--nav-w);flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:margin-left var(--tr);}
+.main.collapsed{margin-left:var(--nav-c);}
+
+.topbar{
+  height:var(--hdr);background:var(--surf);border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;padding:0 1.5rem;gap:.75rem;
+  flex-shrink:0;box-shadow:0 1px 0 var(--bdr);
+}
+.tb-burger{width:28px;height:28px;border-radius:var(--r);background:none;border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx2);transition:all .12s;flex-shrink:0;}
+.tb-burger:hover{background:var(--surf3);border-color:var(--bdr2);color:var(--tx);}
+.tb-burger svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;}
+.tb-bc{display:flex;flex-direction:column;gap:0;justify-content:center;}
+.tb-title{font-size:13.5px;font-weight:700;color:var(--tx);letter-spacing:-.01em;}
+.tb-sub{font-size:10px;color:var(--tx3);font-family:'JetBrains Mono',monospace;line-height:1;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:.625rem;}
+.date-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--tx2);padding:4px 10px;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);white-space:nowrap;}
+
+.content{flex:1;padding:1.5rem 1.75rem;overflow-y:auto;overflow-x:hidden;}
+
+/* ── PANELS ── */
+.panel{display:none;}
+.panel.active{display:block;animation:pIn .18s ease;}
+@keyframes pIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── SECTION HEADER ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.125rem;gap:1rem;flex-wrap:wrap;}
+.sec-hd h2{font-size:1rem;font-weight:700;color:var(--tx);letter-spacing:-.01em;}
+
+/* ── KPI CARDS ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem;margin-bottom:1.375rem;}
+.kpi-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:.875rem 1rem;position:relative;overflow:hidden;transition:box-shadow .15s,border-color .15s;}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--rl) var(--rl) 0 0;}
+.kpi-card:hover{box-shadow:var(--sh);border-color:var(--bdr2);}
+.kpi-card.green::after{background:var(--green);}  .kpi-card.green .kpi-val{color:var(--green);}
+.kpi-card.blue::after{background:var(--blue);}    .kpi-card.blue .kpi-val{color:var(--blue);}
+.kpi-card.red::after{background:var(--red);}      .kpi-card.red .kpi-val{color:var(--red);}
+.kpi-card.warn::after{background:var(--warn);}    .kpi-card.warn .kpi-val{color:var(--warn);}
+.kpi-card.purple::after{background:var(--purple);}.kpi-card.purple .kpi-val{color:var(--purple);}
+.kpi-card.teal::after{background:var(--teal);}    .kpi-card.teal .kpi-val{color:var(--teal);}
+.kpi-card.orange::after{background:var(--orange);}.kpi-card.orange .kpi-val{color:var(--orange);}
+.kpi-card.sky::after{background:var(--sky);}      .kpi-card.sky .kpi-val{color:var(--sky);}
+.kpi-card.gray::after{background:var(--gray);}    .kpi-card.gray .kpi-val{color:var(--gray);}
+.kpi-lbl{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-family:'JetBrains Mono',monospace;margin-bottom:.4rem;}
+.kpi-val{font-size:1.625rem;font-weight:700;line-height:1;letter-spacing:-.03em;}
+.kpi-sub{font-size:10.5px;color:var(--tx3);margin-top:3px;}
+
+/* ── TABLE ── */
+.tw{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rxl);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.ts{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{background:var(--surf2);color:var(--tx3);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;padding:.7rem 1rem;text-align:left;white-space:nowrap;border-bottom:1px solid var(--bdr);}
+tbody tr{border-bottom:1px solid var(--bdr);transition:background .1s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--surf2);}
+tbody td{padding:.65rem 1rem;color:var(--tx);vertical-align:middle;}
+.td-m{color:var(--tx2);}
+.td-c{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--tx2);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;white-space:nowrap;font-family:'JetBrains Mono',monospace;letter-spacing:.02em;border:1px solid;}
+.b-green {background:var(--green-lt);  color:var(--green);  border-color:var(--green-bd);}
+.b-blue  {background:var(--blue-lt);   color:var(--blue);   border-color:var(--blue-bd);}
+.b-red   {background:var(--red-lt);    color:var(--red);    border-color:var(--red-bd);}
+.b-warn  {background:var(--warn-lt);   color:var(--warn);   border-color:var(--warn-bd);}
+.b-purple{background:var(--purple-lt); color:var(--purple); border-color:var(--purple-bd);}
+.b-teal  {background:var(--teal-lt);   color:var(--teal);   border-color:var(--teal-bd);}
+.b-gray  {background:var(--gray-lt);   color:var(--gray);   border-color:var(--gray-bd);}
+.b-orange{background:var(--orange-lt); color:var(--orange); border-color:var(--orange-bd);}
+.b-sky   {background:var(--sky-lt);    color:var(--sky);    border-color:var(--sky-bd);}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.875rem;}
+.form-full{grid-column:1/-1;}
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-size:10.5px;font-weight:600;color:var(--tx2);letter-spacing:.05em;text-transform:uppercase;}
+.field label .req{color:var(--red);margin-left:2px;}
+.field input,.field select,.field textarea,.field datalist{
+  background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--r);
+  padding:.6rem .825rem;color:var(--tx);font-family:'Inter',sans-serif;font-size:13px;
+  outline:none;transition:border .15s,box-shadow .15s;width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.field select{cursor:pointer;}
+.field textarea{resize:vertical;min-height:76px;}
+.form-card{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rl);padding:1.125rem;margin-bottom:1rem;}
+.form-card-title{font-size:10px;font-weight:700;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:.75rem;padding-bottom:.625rem;border-bottom:1px solid var(--bdr);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:.48rem .9rem;border-radius:var(--r);font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:all .14s;font-family:'Inter',sans-serif;white-space:nowrap;letter-spacing:.01em;}
+.btn-p{background:var(--ac);color:var(--tx-inv);box-shadow:0 1px 4px rgba(37,99,235,.2);}
+.btn-p:hover{background:var(--ac-hv);box-shadow:0 3px 12px rgba(37,99,235,.3);}
+.btn-o{background:var(--surf);border:1px solid var(--bdr2);color:var(--tx2);}
+.btn-o:hover{background:var(--surf3);color:var(--tx);border-color:var(--bdr3);}
+.btn-d{background:var(--red-lt);color:var(--red);border:1px solid var(--red-bd);}
+.btn-d:hover{background:#fecaca;}
+.btn-sm{padding:.33rem .7rem;font-size:11.5px;}
+
+/* Search */
+.searchbar{display:flex;align-items:center;gap:.625rem;background:var(--surf);border:1px solid var(--bdr2);border-radius:var(--r);padding:.4rem .825rem;min-width:220px;transition:border .15s,box-shadow .15s;}
+.searchbar:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.searchbar input{background:none;border:none;outline:none;color:var(--tx);font-size:13px;width:100%;font-family:'Inter',sans-serif;}
+.searchbar input::placeholder{color:var(--tx3);}
+.si{color:var(--tx3);font-size:12px;}
+
+/* Chips */
+.filter-row{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;}
+.chip{padding:.25rem .75rem;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bdr2);background:transparent;color:var(--tx2);cursor:pointer;transition:all .12s;font-family:'Inter',sans-serif;}
+.chip:hover{background:var(--surf3);color:var(--tx);}
+.chip.active{background:var(--ac-lt);border-color:var(--ac-bd);color:var(--ac);}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(3px);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadein .14s ease;}
+.modal-bg.hidden{display:none;}
+.modal{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rxl);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;padding:1.625rem;box-shadow:var(--sh2);}
+.modal.mlg{max-width:760px;}
+.modal-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;gap:1rem;}
+.modal-title{font-size:1rem;font-weight:700;color:var(--tx);letter-spacing:-.01em;}
+.modal-sub{font-size:12px;color:var(--tx3);margin-top:2px;}
+.modal-close{background:var(--surf2);border:1px solid var(--bdr);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--tx2);font-size:13px;flex-shrink:0;transition:all .12s;}
+.modal-close:hover{background:var(--red-lt);color:var(--red);border-color:var(--red-bd);}
+.modal-foot{display:flex;justify-content:flex-end;gap:.5rem;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--bdr);}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* Dashboard */
+.dash-hero{background:linear-gradient(135deg,#eff6ff 0%,#f0fdf4 100%);border:1px solid var(--ac-bd);border-radius:var(--rxl);padding:1.5rem 1.75rem;margin-bottom:1.25rem;position:relative;overflow:hidden;}
+.dash-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(37,99,235,.06) 0%,transparent 70%);border-radius:50%;}
+.dh-title{font-size:1.25rem;font-weight:700;color:var(--tx);margin-bottom:.25rem;letter-spacing:-.02em;position:relative;}
+.dh-title span{color:var(--ac);}
+.dh-sub{font-size:12px;color:var(--tx3);margin-bottom:1.25rem;position:relative;}
+.dh-stats{display:flex;gap:2rem;flex-wrap:wrap;position:relative;}
+.dh-stat{display:flex;flex-direction:column;gap:2px;}
+.dh-val{font-size:1.75rem;font-weight:700;color:var(--tx);line-height:1;letter-spacing:-.04em;}
+.dh-lbl{font-size:11px;color:var(--tx3);}
+.dh-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:9.5px;font-family:'JetBrains Mono',monospace;font-weight:600;margin-top:2px;width:fit-content;border:1px solid;}
+.dh-badge.ok {background:var(--green-lt);color:var(--green);border-color:var(--green-bd);}
+.dh-badge.al {background:var(--red-lt);  color:var(--red);  border-color:var(--red-bd);}
+.dh-badge.wn {background:var(--warn-lt); color:var(--warn); border-color:var(--warn-bd);}
+
+.alert-strip{display:flex;align-items:center;gap:.625rem;padding:.65rem .875rem;border-radius:var(--rl);font-size:12.5px;margin-bottom:.625rem;border:1px solid;border-left-width:3px;}
+.alert-strip.danger{background:var(--red-lt);border-color:var(--red-bd);border-left-color:var(--red);color:var(--red);}
+.alert-strip.warn  {background:var(--warn-lt);border-color:var(--warn-bd);border-left-color:var(--warn);color:var(--warn);}
+.alert-strip.info  {background:var(--blue-lt);border-color:var(--blue-bd);border-left-color:var(--blue);color:var(--blue);}
+.al-body{flex:1;}.al-title{font-weight:700;margin-bottom:1px;}.al-list{font-size:11.5px;opacity:.85;}
+
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.75rem;margin-bottom:1.5rem;}
+.qc{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:.875rem 1rem;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:.3rem;text-align:left;font-family:'Inter',sans-serif;position:relative;}
+.qc:hover{box-shadow:var(--sh);border-color:var(--bdr2);transform:translateY(-1px);}
+.qc-i{font-size:1.1rem;line-height:1;margin-bottom:.1rem;}
+.qc-t{font-size:12.5px;font-weight:700;color:var(--tx);}
+.qc-s{font-size:11px;color:var(--tx3);}
+.qc-arr{position:absolute;bottom:.875rem;right:.875rem;font-size:11px;color:var(--ac);opacity:0;transition:opacity .18s,transform .18s;}
+.qc:hover .qc-arr{opacity:1;transform:translateX(3px);}
+
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.chart-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:1rem 1.125rem;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.chart-title{font-size:10px;font-weight:700;color:var(--tx3);font-family:'JetBrains Mono',monospace;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.75rem;}
+.prog-bar{height:4px;background:var(--surf3);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+
+.inner-tabs{display:flex;gap:2px;background:var(--surf3);border:1px solid var(--bdr);border-radius:var(--r);padding:3px;margin-bottom:1.25rem;width:fit-content;}
+.inner-tab{padding:.38rem .875rem;font-size:12px;color:var(--tx2);cursor:pointer;border:none;background:none;border-radius:5px;font-family:'Inter',sans-serif;font-weight:600;transition:all .12s;white-space:nowrap;}
+.inner-tab:hover{color:var(--tx);background:var(--surf);}
+.inner-tab.active{color:var(--ac);background:var(--surf);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+
+.toast-area{position:fixed;bottom:1.25rem;right:1.25rem;z-index:9999;display:flex;flex-direction:column;gap:.4rem;}
+.toast{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:.7rem 1rem;font-size:12.5px;color:var(--tx);display:flex;align-items:center;gap:7px;box-shadow:var(--sh2);animation:toastIn .22s cubic-bezier(.34,1.56,.64,1);max-width:300px;font-weight:500;}
+.toast.success{border-left:3px solid var(--green);}
+.toast.error  {border-left:3px solid var(--red);}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px) scale(.97)}to{opacity:1;transform:none}}
+
+.empty-state{text-align:center;padding:3rem 2rem;}
+.empty-state p{font-size:13.5px;color:var(--tx3);}
+.empty-state small{font-size:11.5px;color:var(--tx3);display:block;margin-top:.25rem;}
+
+.mon-card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:1.125rem 1.25rem;margin-bottom:.625rem;transition:box-shadow .15s;}
+.mon-card:hover{box-shadow:var(--sh);}
+.mon-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.5rem;}
+.mon-obs{font-size:12.5px;color:var(--tx2);line-height:1.65;padding:.55rem .75rem;background:var(--surf2);border-radius:var(--r);border-left:3px solid var(--ac-bd);margin-top:.5rem;}
+.mon-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.5rem;}
+
+.editable-cell{position:relative;cursor:pointer;}
+.editable-cell:hover::after{content:'edit';position:absolute;right:-18px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--tx3);font-family:'JetBrains Mono',monospace;}
+.inline-select{background:var(--surf);border:1px solid var(--ac-bd);border-radius:5px;padding:2px 7px;color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:10.5px;outline:none;cursor:pointer;}
+.inline-select:focus{border-color:var(--ac);box-shadow:0 0 0 2px rgba(37,99,235,.1);}
+
+.coleta-tl{display:flex;flex-direction:column;gap:.375rem;}
+.coleta-row{display:flex;align-items:center;gap:10px;padding:.65rem .875rem;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);transition:box-shadow .12s;}
+.coleta-row:hover{box-shadow:var(--sh);}
+.coleta-row.urgente{border-left:3px solid var(--red);}
+.coleta-row.proxima{border-left:3px solid var(--warn);}
+.coleta-row.ok     {border-left:3px solid var(--green);}
+.c-emp{font-weight:600;font-size:12.5px;flex:1;min-width:0;color:var(--tx);}
+.c-sub{font-size:10.5px;color:var(--tx3);}
+.c-meta{font-size:10.5px;font-family:'JetBrains Mono',monospace;color:var(--tx2);text-align:right;min-width:88px;}
+.c-dias{font-size:10.5px;font-family:'JetBrains Mono',monospace;min-width:65px;text-align:right;font-weight:700;}
+.c-dias.red{color:var(--red);} .c-dias.warn{color:var(--warn);} .c-dias.green{color:var(--green);}
+
+.avatar{width:28px;height:28px;border-radius:6px;background:var(--ac-lt);color:var(--ac);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--ac-bd);}
+.emp-cell{display:flex;align-items:center;gap:8px;}
+.emp-cell .name{font-weight:600;font-size:12.5px;color:var(--tx);}
+.emp-cell .sub{font-size:10px;color:var(--tx3);font-family:'JetBrains Mono',monospace;}
+.action-cell{display:flex;gap:4px;}
+.mb-lg{margin-bottom:1.25rem;}
+.flex{display:flex;} .gap-sm{gap:.5rem;}
+
+/* SCROLLABLE TABLES INSIDE MODAL */
+.modal::-webkit-scrollbar{width:4px;}
+.modal::-webkit-scrollbar-thumb{background:var(--bdr2);}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH ═══ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-wordmark">GeoAmb</div>
+    <div class="auth-tagline">Monitoramento Ambiental</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Cadastrar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <div class="auth-title">Bem-vindo de volta</div>
+      <div class="auth-sub">Acesse o painel de controle ambiental</div>
+      <div id="login-err" class="auth-err"></div>
+      <div class="auth-field"><label>E-mail</label><input id="login-email" type="email" placeholder="seu@email.com" autocomplete="email"></div>
+      <div class="auth-field"><label>Senha</label><input id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="auth-btn" onclick="doLogin()" id="btn-login">Entrar no sistema</button>
+      <div class="auth-divider">ou</div>
+      <button class="demo-btn" onclick="loginDemo()">Entrar em modo demonstracao</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register" style="display:none">
+      <div class="auth-title">Criar conta</div>
+      <div class="auth-sub">Novo usuario no sistema</div>
+      <div id="reg-err" class="auth-err"></div>
+      <div class="auth-field"><label>Nome completo</label><input id="reg-name" type="text" placeholder="Seu nome"></div>
+      <div class="two-col">
+        <div class="auth-field"><label>E-mail</label><input id="reg-email" type="email" placeholder="seu@email.com"></div>
+        <div class="auth-field"><label>Perfil</label>
+          <select id="reg-role"><option value="tecnico">Tecnico Ambiental</option><option value="gestor">Gestor</option><option value="admin">Administrador</option><option value="viewer">Visualizador</option></select>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="auth-field"><label>Senha</label><input id="reg-pass" type="password" placeholder="Min. 8 caracteres"></div>
+        <div class="auth-field"><label>Confirmar senha</label><input id="reg-pass2" type="password" placeholder="Repita a senha"></div>
+      </div>
+      <button class="auth-btn" onclick="doRegister()" id="btn-register">Criar conta</button>
+    </div>
+
+    <button class="auth-cfg-link" onclick="openCfg()">Configurar conexao Supabase</button>
+  </div>
+</div>
+
+<!-- ═══ SUPABASE CONFIG ═══ -->
+<div class="overlay hidden" id="cfg-modal">
+  <div class="cfg-box">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.25rem">
+      <div><div class="cfg-title">Configuracao do Supabase</div><div class="cfg-sub">Banco de dados em nuvem — autenticacao e dados</div></div>
+      <button onclick="closeCfg()" class="modal-close">x</button>
+    </div>
+    <div id="cfg-status-bar" class="cfg-status local"><span id="cfg-status-txt">Modo local — sem Supabase configurado</span></div>
+    <div class="cfg-info">
+      Crie um projeto gratuito em <a href="https://supabase.com" target="_blank" class="cfg-link">supabase.com</a> e preencha as credenciais abaixo. Sem configuracao, o sistema funciona em <strong>modo demo local</strong>.<br>
+      Tabelas esperadas: <code>empreendimentos</code>, <code>pendencias</code>, <code>analises</code>, <code>mtrs</code>, <code>registros_visita</code>.
+    </div>
+    <div class="cfg-section">
+      <div class="cfg-section-title">Credenciais do projeto</div>
+      <div class="cfg-field"><label>URL do projeto</label><input id="cfg-url" type="url" placeholder="https://xyzxyz.supabase.co"></div>
+      <div class="cfg-field"><label>Anon Key (chave publica)</label><input id="cfg-key" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI..."></div>
+    </div>
+    <div class="cfg-section">
+      <div class="cfg-section-title">Preferencias</div>
+      <div class="cfg-field"><label>Nome da organizacao</label><input id="cfg-org" type="text" placeholder="Ex: GeoAmb Consultoria"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-o btn-sm" onclick="testSupabase()">Testar conexao</button>
+      <button class="btn btn-o btn-sm" onclick="clearCfg()">Limpar config</button>
+      <button class="btn btn-p btn-sm" onclick="saveCfg()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" style="display:none">
+
+  <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <button class="sb-toggle" onclick="toggleSidebar()">&#8249;</button>
+
+    <div class="sb-head">
+      <div class="sb-wordmark">GeoAmb</div>
+    </div>
+
+    <div class="sb-nav">
+      <div class="sb-section">Principal</div>
+      <button class="sb-item active" onclick="nav('dashboard')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+        <span class="sb-lbl">Dashboard</span>
+        <span class="sb-tip">Dashboard</span>
+      </button>
+      <button class="sb-item" onclick="nav('empreendimentos')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><path d="M3 21V7l9-4 9 4v14"/><path d="M9 21V11h6v10"/></svg></span>
+        <span class="sb-lbl">Empreendimentos</span>
+        <span class="sb-tip">Empreendimentos</span>
+      </button>
+
+      <div class="sb-section">Controle</div>
+      <button class="sb-item" onclick="nav('monitoramento')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <span class="sb-lbl">Monitoramento</span>
+        <span class="sb-tip">Monitoramento</span>
+      </button>
+      <button class="sb-item" id="nav-pend" onclick="nav('pendencias')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+        <span class="sb-lbl">Pendencias</span>
+        <span class="sb-badge" id="badge-pend">0</span>
+        <span class="sb-tip">Pendencias</span>
+      </button>
+      <button class="sb-item" onclick="nav('analises')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg></span>
+        <span class="sb-lbl">Analises</span>
+        <span class="sb-tip">Analises</span>
+      </button>
+      <button class="sb-item" onclick="nav('mtr')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.04"/></svg></span>
+        <span class="sb-lbl">MTR</span>
+        <span class="sb-tip">MTR</span>
+      </button>
+
+      <div class="sb-section">Ferramentas</div>
+      <button class="sb-item" onclick="nav('busca')">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <span class="sb-lbl">Busca Global</span>
+        <span class="sb-tip">Busca Global</span>
+      </button>
+      <button class="sb-item" onclick="openCfg()">
+        <span class="sb-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="sb-lbl">Configuracoes</span>
+        <span class="sb-tip">Configuracoes</span>
+      </button>
+    </div>
+
+    <div class="sb-foot">
+      <div class="sb-conn"><span class="dot-local" id="sb-dot"></span><span id="sb-conn-lbl">local</span></div>
+      <div class="sb-user" onclick="toggleUserMenu()">
+        <div class="sb-av" id="sb-av">?</div>
+        <div class="sb-uinfo"><div class="sb-uname" id="sb-uname">Usuario</div><div class="sb-urole" id="sb-urole">-</div></div>
+      </div>
+      <div class="sb-umenu" id="user-menu">
+        <button class="sb-ua" onclick="openCfg()">Config</button>
+        <button class="sb-ua danger" onclick="doLogout()">Sair</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main" id="main-area">
+    <div class="topbar">
+      <button class="tb-burger" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="tb-bc">
+        <span class="tb-title" id="topbar-title">Dashboard</span>
+        <span class="tb-sub" id="topbar-sub"></span>
+      </div>
+      <div class="tb-right">
+        <span class="date-tag" id="today-lbl"></span>
+        <button class="btn btn-p btn-sm" onclick="openModal('emp')">+ Cadastrar posto</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="panel-dashboard">
+        <div id="dash-hero"></div>
+        <div id="dash-alertas" style="margin-bottom:.5rem"></div>
+        <div class="quick-grid">
+          <button class="qc" onclick="nav('monitoramento')"><div class="qc-t">Registrar Visita</div><div class="qc-s">Log de monitoramento</div><span class="qc-arr">›</span></button>
+          <button class="qc" onclick="openModal('pend')"><div class="qc-t">Nova Pendencia</div><div class="qc-s">Condicionante / Notificacao</div><span class="qc-arr">›</span></button>
+          <button class="qc" onclick="openModal('anal')"><div class="qc-t">Nova Analise</div><div class="qc-s">Efluente / poco</div><span class="qc-arr">›</span></button>
+          <button class="qc" onclick="nav('analises')"><div class="qc-t">Proximas Coletas</div><div class="qc-s">Agenda</div><span class="qc-arr">›</span></button>
+          <button class="qc" onclick="openModal('mtr')"><div class="qc-t">Novo MTR</div><div class="qc-s">Manifesto de residuos</div><span class="qc-arr">›</span></button>
+          <button class="qc" onclick="nav('empreendimentos')"><div class="qc-t">Empreendimentos</div><div class="qc-s">Ver todos os postos</div><span class="qc-arr">›</span></button>
+        </div>
+        <div class="kpi-grid" id="dash-kpis"></div>
+        <div class="chart-grid">
+          <div class="chart-card"><div class="chart-title">Status das licencas</div><div id="chart-licencas"></div></div>
+          <div class="chart-card"><div class="chart-title">Pendencias por empreendimento</div><div id="chart-pendencias"></div></div>
+        </div>
+        <div class="chart-grid" style="margin-top:.75rem">
+          <div class="chart-card"><div class="chart-title">Analises — proximas coletas 30d</div><div id="chart-analises"></div></div>
+          <div class="chart-card"><div class="chart-title">MTR — status manifesto</div><div id="chart-mtr"></div></div>
+        </div>
+      </div>
+
+      <!-- EMPREENDIMENTOS -->
+      <div class="panel" id="panel-empreendimentos">
+        <div class="sec-hd"><h2>Empreendimentos cadastrados</h2><div class="flex gap-sm"><div class="searchbar"><span class="si">&#128269;</span><input type="text" id="search-emp" placeholder="Buscar..." oninput="renderTable('emp')"></div><button class="btn btn-p btn-sm" onclick="openModal('emp')">+ Novo</button></div></div>
+        <div class="filter-row mb-lg" id="filters-emp"></div>
+        <div class="tw"><div class="ts"><table><thead><tr id="thead-emp"></tr></thead><tbody id="tbody-emp"></tbody></table></div></div>
+      </div>
+
+      <!-- MONITORAMENTO -->
+      <div class="panel" id="panel-monitoramento">
+        <div class="sec-hd"><h2>Controle de monitoramento</h2><div class="flex gap-sm"><div class="searchbar"><span class="si">&#128269;</span><input type="text" id="search-mon" placeholder="Buscar..." oninput="renderTable('mon')"></div><button class="btn btn-p btn-sm" onclick="openModal('regmon')">+ Registrar visita</button></div></div>
+        <div class="inner-tabs">
+          <button class="inner-tab active" onclick="switchMonTab('licencas')">Licencas</button>
+          <button class="inner-tab" onclick="switchMonTab('visitas')">Registros de visita</button>
+        </div>
+        <div id="montab-licencas">
+          <div class="kpi-grid" id="mon-kpis"></div>
+          <div class="filter-row mb-lg" id="filters-mon"></div>
+          <div class="tw"><div class="ts"><table><thead><tr id="thead-mon"></tr></thead><tbody id="tbody-mon"></tbody></table></div></div>
+        </div>
+        <div id="montab-visitas" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.875rem;margin-bottom:1.125rem">
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <button class="btn btn-o btn-sm" onclick="shiftMes(-1)">Anterior</button>
+              <div id="mes-nav-label" style="font-size:1rem;font-weight:700;min-width:180px;text-align:center;color:var(--tx)"></div>
+              <button class="btn btn-o btn-sm" onclick="shiftMes(1)">Proximo</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <select id="filter-regmon-emp" class="inline-select" style="font-size:12px;padding:.38rem .75rem" onchange="renderRegistrosVisita()"><option value="">Todos os postos</option></select>
+              <button class="btn btn-p btn-sm" onclick="openModal('regmon')">+ Registrar visita</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="mes-resumo-kpis"></div>
+          <div id="registros-visita-list"></div>
+          <div id="historico-meses" style="margin-top:1.25rem"></div>
+        </div>
+      </div>
+
+      <!-- PENDENCIAS -->
+      <div class="panel" id="panel-pendencias">
+        <div class="sec-hd"><h2>Pendencias</h2><div class="flex gap-sm"><div class="searchbar"><span class="si">&#128269;</span><input type="text" id="search-pend" placeholder="Buscar..." oninput="renderTable('pend')"></div><button class="btn btn-p btn-sm" onclick="openModal('pend')">+ Nova pendencia</button></div></div>
+        <div class="kpi-grid" id="pend-kpis"></div>
+        <div class="filter-row mb-lg" id="filters-pend"></div>
+        <div class="tw"><div class="ts"><table><thead><tr id="thead-pend"></tr></thead><tbody id="tbody-pend"></tbody></table></div></div>
+      </div>
+
+      <!-- ANALISES -->
+      <div class="panel" id="panel-analises">
+        <div class="sec-hd"><h2>Analises — Efluente e Agua de Poco</h2><div class="flex gap-sm"><div class="searchbar"><span class="si">&#128269;</span><input type="text" id="search-anal" placeholder="Buscar..." oninput="renderTable('anal')"></div><button class="btn btn-p btn-sm" onclick="openModal('anal')">+ Nova analise</button></div></div>
+        <div class="inner-tabs">
+          <button class="inner-tab active" onclick="switchAnalTab('lista')">Lista</button>
+          <button class="inner-tab" onclick="switchAnalTab('agenda')">Agenda de coletas</button>
+        </div>
+        <div id="analtab-lista">
+          <div class="kpi-grid" id="anal-kpis"></div>
+          <div class="filter-row mb-lg" id="filters-anal"></div>
+          <div class="tw"><div class="ts"><table><thead><tr id="thead-anal"></tr></thead><tbody id="tbody-anal"></tbody></table></div></div>
+        </div>
+        <div id="analtab-agenda" style="display:none">
+          <div class="kpi-grid" id="agenda-kpis"></div>
+          <div id="agenda-coletas"></div>
+        </div>
+      </div>
+
+      <!-- MTR -->
+      <div class="panel" id="panel-mtr">
+        <div class="sec-hd"><h2>MTR — Manifesto de Transporte de Residuos</h2><div class="flex gap-sm"><div class="searchbar"><span class="si">&#128269;</span><input type="text" id="search-mtr" placeholder="Buscar..." oninput="renderTable('mtr')"></div><button class="btn btn-p btn-sm" onclick="openModal('mtr')">+ Novo MTR</button></div></div>
+        <div class="kpi-grid" id="mtr-kpis"></div>
+        <div class="filter-row mb-lg" id="filters-mtr"></div>
+        <div class="tw"><div class="ts"><table><thead><tr id="thead-mtr"></tr></thead><tbody id="tbody-mtr"></tbody></table></div></div>
+      </div>
+
+      <!-- BUSCA -->
+      <div class="panel" id="panel-busca">
+        <div class="sec-hd"><h2>Busca global</h2></div>
+        <div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);padding:.875rem 1.125rem;margin-bottom:1.375rem;box-shadow:0 1px 4px rgba(0,0,0,.04)">
+          <div class="searchbar" style="background:var(--surf2);border:none;padding:.5rem">
+            <span class="si">&#128269;</span>
+            <input type="text" id="search-global" placeholder="Buscar por nome, CNPJ, municipio, responsavel..." oninput="renderBusca()" style="font-size:14px">
+          </div>
+        </div>
+        <div id="busca-result"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Empreendimento -->
+<div class="modal-bg hidden" id="modal-emp">
+  <div class="modal mlg">
+    <div class="modal-hd"><div><div class="modal-title" id="modal-emp-title">Cadastrar empreendimento</div><div class="modal-sub" id="modal-emp-sub">Novo posto</div></div><button class="modal-close" onclick="closeModal('emp')">x</button></div>
+    <div class="form-card"><div class="form-card-title">Identificacao</div>
+      <div class="form-grid">
+        <div class="field form-full"><label>Nome <span class="req">*</span></label><input id="emp-nome" type="text" placeholder="Ex: Posto BV Sul"></div>
+        <div class="field"><label>CNPJ <span class="req">*</span></label><input id="emp-cnpj" type="text" placeholder="00.000.000/0001-00"></div>
+        <div class="field"><label>Responsavel tecnico <span class="req">*</span></label><input id="emp-resp" type="text" placeholder="Nome completo"></div>
+        <div class="field"><label>E-mail</label><input id="emp-email" type="email" placeholder="email@empresa.com"></div>
+        <div class="field"><label>Telefone</label><input id="emp-tel" type="text" placeholder="(00) 99999-9999"></div>
+      </div>
+    </div>
+    <div class="form-card"><div class="form-card-title">Localizacao</div>
+      <div class="form-grid">
+        <div class="field form-full"><label>Endereco <span class="req">*</span></label><input id="emp-end" type="text" placeholder="Rua / Avenida / Rodovia"></div>
+        <div class="field"><label>Municipio <span class="req">*</span></label><input id="emp-mun" type="text" placeholder="Nome da cidade"></div>
+        <div class="field"><label>UF</label><select id="emp-uf"><option>PR</option><option>SC</option><option>RS</option><option>SP</option><option>MG</option><option>GO</option><option>MT</option><option>MS</option></select></div>
+        <div class="field"><label>CEP</label><input id="emp-cep" type="text" placeholder="00000-000"></div>
+      </div>
+    </div>
+    <div class="form-card"><div class="form-card-title">Licenca ambiental</div>
+      <div class="form-grid">
+        <div class="field"><label>N. da licenca</label><input id="emp-nlic" type="text" placeholder="LO-2024-0001"></div>
+        <div class="field"><label>Tipo</label><select id="emp-tlic"><option>LP</option><option>LI</option><option>LO</option><option>LAS</option><option>LAO</option></select></div>
+        <div class="field"><label>Data de emissao</label><input id="emp-demis" type="date"></div>
+        <div class="field"><label>Data de vencimento</label><input id="emp-dvenc" type="date"></div>
+        <div class="field"><label>Status</label><select id="emp-status"><option>Ativa</option><option>Em Renovacao</option><option>Vencida</option><option>Suspensa</option></select></div>
+      </div>
+    </div>
+    <div class="form-card"><div class="form-card-title">Recursos hidricos e efluente</div>
+      <div class="form-grid">
+        <div class="field"><label>Tipo de agua</label><select id="emp-tipo-agua"><option value="">Nao se aplica</option><option>Agua de Poco Artesiano</option><option>Agua de Poco Semiartesiano</option><option>Agua Superficial (rio/lago)</option><option>Agua de Abastecimento Publico (SANEPAR)</option><option>Agua de Chuva (captacao)</option><option>Agua de Reuso</option></select></div>
+        <div class="field"><label>Outorga de agua?</label><select id="emp-outorga"><option value="">Nao se aplica</option><option>Sim — outorga vigente</option><option>Sim — outorga vencida</option><option>Nao — isento</option><option>Em processo</option></select></div>
+        <div class="field"><label>Gera efluente?</label><select id="emp-efluente" onchange="toggleEfluenteFields()"><option value="Nao">Nao gera efluente</option><option value="Sim">Sim — gera efluente</option></select></div>
+        <div class="field" id="campo-tipo-efluente" style="display:none"><label>Tipo de efluente</label><select id="emp-tipo-efluente"><option>Efluente Domestico (sanitario)</option><option>Efluente Industrial</option><option>Efluente Agroindustrial</option><option>Efluente Misto</option></select></div>
+        <div class="field" id="campo-reuso" style="display:none"><label>Reuso?</label><select id="emp-reuso"><option value="Nao">Nao — lancamento no corpo receptor</option><option value="Sim parcial">Sim — reuso parcial</option><option value="Sim total">Sim — reuso total</option></select></div>
+        <div class="field" id="campo-corpo-receptor" style="display:none"><label>Corpo receptor / destino</label><input id="emp-corpo-receptor" type="text" placeholder="Ex: Rio Mourao, rede publica..."></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('emp')">Cancelar</button>
+      <button class="btn btn-p" id="btn-salvar-emp" onclick="salvarEmp()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pendencia -->
+<div class="modal-bg hidden" id="modal-pend">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-title" id="modal-pend-title">Nova pendencia</div><div class="modal-sub">Registrar condicionante ou notificacao</div></div><button class="modal-close" onclick="closeModal('pend')">x</button></div>
+    <div class="form-grid">
+      <div class="field form-full"><label>Empreendimento <span class="req">*</span></label><select id="pend-emp"></select></div>
+      <div class="field"><label>Orgao / Instituicao</label>
+        <input id="pend-orgao" type="text" list="orgao-list" placeholder="IAT, IBAMA, PREFEITURA...">
+        <datalist id="orgao-list"><option value="IAT"><option value="IBAMA"><option value="MMA"><option value="PREFEITURA"><option value="SANEPAR"><option value="COPEL"><option value="ANA"><option value="Outro"></datalist>
+      </div>
+      <div class="field"><label>Tipo (descreva)</label><input id="pend-tipo" type="text" placeholder="Ex: Condicionante, Notificacao, Auto de Infracao..."></div>
+      <div class="field"><label>Status</label><select id="pend-status"><option>Aberto</option><option>Em Andamento</option><option>Concluido</option></select></div>
+      <div class="field form-full"><label>Descricao / Condicionante <span class="req">*</span></label><textarea id="pend-desc" placeholder="Descreva a pendencia..."></textarea></div>
+      <div class="field"><label>Data de abertura</label><input id="pend-dabertura" type="date"></div>
+      <div class="field"><label>Prazo</label><input id="pend-prazo" type="date"></div>
+      <div class="field"><label>Responsavel</label><input id="pend-resp" type="text" placeholder="Nome do responsavel"></div>
+      <div class="field"><label>Observacoes</label><input id="pend-obs" type="text" placeholder="Obs..."></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o" onclick="closeModal('pend')">Cancelar</button><button class="btn btn-p" id="btn-salvar-pend" onclick="salvarPend()">Registrar</button></div>
+  </div>
+</div>
+
+<!-- Analise -->
+<div class="modal-bg hidden" id="modal-anal">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-title" id="modal-anal-title">Nova analise</div><div class="modal-sub" id="modal-anal-sub">Efluente / Agua de Poco / Atmosferica</div></div><button class="modal-close" onclick="closeModal('anal')">x</button></div>
+    <div class="form-grid">
+      <div class="field form-full"><label>Empreendimento <span class="req">*</span></label><select id="anal-emp"></select></div>
+      <div class="field"><label>Tipo de coleta</label><select id="anal-tipo"><option>Efluente</option><option>Agua de Poco</option><option>Emissao Atmosferica</option></select></div>
+      <div class="field"><label>Periodicidade</label><select id="anal-period" onchange="calcProxima()"><option>Mensal</option><option>Trimestral</option><option>Semestral</option><option>Anual</option></select></div>
+      <div class="field form-full"><label>Parametros</label><input id="anal-params" type="text" placeholder="DBO, DQO, pH, SS..."></div>
+      <div class="field"><label>Ultima coleta</label><input id="anal-ultima" type="date" onchange="calcProxima()"></div>
+      <div class="field"><label>Proxima coleta (auto)</label><input id="anal-proxima" type="date"></div>
+      <div class="field"><label>Laboratorio</label><input id="anal-lab" type="text" placeholder="Nome do laboratorio"></div>
+      <div class="field"><label>N. do laudo</label><input id="anal-laudo" type="text" placeholder="LA-2024-001"></div>
+      <div class="field"><label>Resultado</label><select id="anal-resultado"><option>Conforme</option><option>Nao Conforme</option><option>Aguardando</option></select></div>
+      <div class="field"><label>Status da analise</label><select id="anal-status"><option>Aguardando Orcamento</option><option>Aguardando Frascos</option><option>Agendada</option><option>Coletada</option><option>Aguardando Laudo</option><option>Realizada</option><option>Atrasada</option></select></div>
+      <div class="field form-full"><label>Observacoes</label><textarea id="anal-obs" placeholder="Observacoes..."></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o" onclick="closeModal('anal')">Cancelar</button><button class="btn btn-p" id="btn-salvar-anal" onclick="salvarAnal()">Registrar</button></div>
+  </div>
+</div>
+
+<!-- MTR -->
+<div class="modal-bg hidden" id="modal-mtr">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-title" id="modal-mtr-title">Novo MTR</div><div class="modal-sub">Manifesto de transporte de residuos</div></div><button class="modal-close" onclick="closeModal('mtr')">x</button></div>
+    <div class="form-grid">
+      <div class="field"><label>N. MTR <span class="req">*</span></label><input id="mtr-num" type="text" placeholder="MTR-2024-001"></div>
+      <div class="field"><label>Data de emissao</label><input id="mtr-demis" type="date"></div>
+      <div class="field form-full"><label>Empreendimento (gerador) <span class="req">*</span></label><select id="mtr-emp"></select></div>
+      <div class="field"><label>Transportadora</label><input id="mtr-transp" type="text" placeholder="Nome"></div>
+      <div class="field"><label>Destinataria</label><input id="mtr-dest" type="text" placeholder="Nome"></div>
+      <div class="field form-full"><label>Tipo de residuo</label><input id="mtr-residuo" type="text" placeholder="Residuos de Oleo Lubrificante"></div>
+      <div class="field"><label>Cod. IBAMA</label><input id="mtr-ibama" type="text" placeholder="I050"></div>
+      <div class="field"><label>Quantidade (kg)</label><input id="mtr-qtd" type="number" placeholder="850"></div>
+      <div class="field"><label>Dt. recebimento</label><input id="mtr-drec" type="date"></div>
+      <div class="field"><label>Status</label><select id="mtr-status"><option>Pendente</option><option>Em Transito</option><option>Concluido</option></select></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o" onclick="closeModal('mtr')">Cancelar</button><button class="btn btn-p" id="btn-salvar-mtr" onclick="salvarMtr()">Registrar</button></div>
+  </div>
+</div>
+
+<!-- Registro Visita -->
+<div class="modal-bg hidden" id="modal-regmon">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-title" id="modal-regmon-title">Registrar visita de monitoramento</div><div class="modal-sub">Log do que foi observado / realizado</div></div><button class="modal-close" onclick="closeModal('regmon')">x</button></div>
+    <div class="form-grid">
+      <div class="field form-full"><label>Empreendimento <span class="req">*</span></label><select id="regmon-emp"></select></div>
+      <div class="field"><label>Data da visita <span class="req">*</span></label><input id="regmon-data" type="date"></div>
+      <div class="field"><label>Tecnico responsavel</label><input id="regmon-tecnico" type="text" placeholder="Nome do tecnico"></div>
+      <div class="field"><label>Tipo de visita</label>
+        <input id="regmon-tipo" type="text" list="tipo-visita-list" placeholder="Ex: Monitoramento mensal, Vistoria...">
+        <datalist id="tipo-visita-list"><option value="Monitoramento mensal"><option value="Verificacao de pendencia"><option value="Coleta de amostra"><option value="Vistoria de licenca"><option value="Visita emergencial"><option value="Outro"></datalist>
+      </div>
+      <div class="field form-full"><label>Observacoes / O que foi feito <span class="req">*</span></label><textarea id="regmon-obs" placeholder="Descreva o que foi observado, realizado, ou pendente durante a visita..." style="min-height:100px"></textarea></div>
+      <div class="field form-full"><label>Itens verificados</label>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;padding:.7rem .875rem;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-licenca"> Licenca ambiental</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-efluente"> Efluente / ETE</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-poco"> Poco artesiano</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-residuos"> Residuos solidos</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-mtr"> MTR em dia</label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400"><input type="checkbox" id="ck-fotografia"> Fotografias</label>
+        </div>
+      </div>
+      <div class="field form-full"><label>Status geral apos visita</label>
+        <select id="regmon-statusgeral"><option>Conforme</option><option>Conforme com ressalvas</option><option>Nao conforme — pendencia gerada</option><option>Em acompanhamento</option></select>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-o" onclick="closeModal('regmon')">Cancelar</button><button class="btn btn-p" id="btn-salvar-regmon" onclick="salvarRegMon()">Registrar visita</button></div>
+  </div>
+</div>
+
+<div class="toast-area" id="toast-area"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   SUPABASE
+═══════════════════════════════════════════════ */
+let SUPA_URL='',SUPA_KEY='',supaClient=null,useSupabase=false,currentUser=null;
+
+function loadCfg(){
+  try{const c=JSON.parse(localStorage.getItem('geoamb_cfg')||'{}');SUPA_URL=c.url||'';SUPA_KEY=c.key||'';if(c.url)document.getElementById('cfg-url').value=c.url;if(c.key)document.getElementById('cfg-key').value=c.key;if(c.org)document.getElementById('cfg-org').value=c.org;}catch(e){}
+}
+async function initSupabase(){
+  if(!SUPA_URL||!SUPA_KEY)return false;
+  try{
+    if(!window.supabase){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+    supaClient=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+    const{error}=await supaClient.from('empreendimentos').select('id').limit(1);
+    if(error&&error.code!=='PGRST116')throw error;
+    useSupabase=true;return true;
+  }catch(e){useSupabase=false;return false;}
+}
+function openCfg(){loadCfg();updateCfgStatus();document.getElementById('cfg-modal').classList.remove('hidden');}
+function closeCfg(){document.getElementById('cfg-modal').classList.add('hidden');}
+function updateCfgStatus(){
+  const bar=document.getElementById('cfg-status-bar'),txt=document.getElementById('cfg-status-txt');
+  const dot=document.getElementById('sb-dot'),lbl=document.getElementById('sb-conn-lbl');
+  if(useSupabase){bar.className='cfg-status ok';txt.textContent='Conectado ao Supabase — '+SUPA_URL;dot.className='dot-ok';lbl.textContent='supabase';}
+  else if(SUPA_URL){bar.className='cfg-status err';txt.textContent='Supabase configurado mas sem conexao — usando modo local';}
+  else{bar.className='cfg-status local';txt.textContent='Modo local — sem Supabase configurado';}
+}
+async function testSupabase(){
+  const url=document.getElementById('cfg-url').value.trim(),key=document.getElementById('cfg-key').value.trim();
+  if(!url||!key){toast('Preencha URL e chave','error');return;}
+  SUPA_URL=url;SUPA_KEY=key;toast('Testando...','success');
+  const ok=await initSupabase();
+  toast(ok?'Supabase conectado com sucesso!':'Falha — verifique URL e chave',ok?'success':'error');
+  updateCfgStatus();
+}
+function saveCfg(){
+  const url=document.getElementById('cfg-url').value.trim(),key=document.getElementById('cfg-key').value.trim(),org=document.getElementById('cfg-org').value.trim();
+  SUPA_URL=url;SUPA_KEY=key;
+  localStorage.setItem('geoamb_cfg',JSON.stringify({url,key,org}));
+  closeCfg();toast('Configuracao salva!','success');
+  if(url&&key)initSupabase().then(ok=>{if(ok)toast('Supabase conectado!','success');updateCfgStatus();});
+}
+function clearCfg(){localStorage.removeItem('geoamb_cfg');SUPA_URL='';SUPA_KEY='';useSupabase=false;supaClient=null;['cfg-url','cfg-key','cfg-org'].forEach(id=>document.getElementById(id).value='');updateCfgStatus();toast('Configuracao removida','success');}
+
+/* ═══════════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════════ */
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',['login','register'][i]===tab));
+  document.getElementById('tab-login').style.display=tab==='login'?'':'none';
+  document.getElementById('tab-register').style.display=tab==='register'?'':'none';
+}
+async function doLogin(){
+  const email=document.getElementById('login-email').value.trim(),pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');err.classList.remove('show');
+  if(!email||!pass){err.textContent='Preencha e-mail e senha.';err.classList.add('show');return;}
+  const btn=document.getElementById('btn-login');btn.innerHTML='<span class="spin"></span> Entrando...';btn.disabled=true;
+  if(useSupabase&&supaClient){
+    const{data,error}=await supaClient.auth.signInWithPassword({email,password:pass});
+    btn.innerHTML='Entrar no sistema';btn.disabled=false;
+    if(error){err.textContent=error.message;err.classList.add('show');return;}
+    currentUser={email:data.user.email,name:data.user.user_metadata?.name||email.split('@')[0],role:data.user.user_metadata?.role||'Tecnico'};
+  }else{
+    await new Promise(r=>setTimeout(r,700));
+    btn.innerHTML='Entrar no sistema';btn.disabled=false;
+    const lu=JSON.parse(localStorage.getItem('geoamb_users')||'[]');
+    const found=lu.find(u=>u.email===email&&u.pass===btoa(pass));
+    if(!found&&!(email==='demo@geoamb.com'&&pass==='demo123')){err.textContent='E-mail ou senha incorretos.';err.classList.add('show');return;}
+    currentUser=found?{email:found.email,name:found.name,role:found.role}:{email:'demo@geoamb.com',name:'Usuario Demo',role:'Tecnico Ambiental'};
+  }
+  localStorage.setItem('geoamb_session',JSON.stringify(currentUser));
+  enterApp();
+}
+async function doRegister(){
+  const name=document.getElementById('reg-name').value.trim(),email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-pass').value,pass2=document.getElementById('reg-pass2').value;
+  const role=document.getElementById('reg-role').value;
+  const err=document.getElementById('reg-err');err.classList.remove('show');
+  if(!name||!email||!pass){err.textContent='Preencha todos os campos.';err.classList.add('show');return;}
+  if(pass!==pass2){err.textContent='As senhas nao coincidem.';err.classList.add('show');return;}
+  if(pass.length<8){err.textContent='Senha minima de 8 caracteres.';err.classList.add('show');return;}
+  const btn=document.getElementById('btn-register');btn.innerHTML='<span class="spin"></span> Criando...';btn.disabled=true;
+  if(useSupabase&&supaClient){
+    const{error}=await supaClient.auth.signUp({email,password:pass,options:{data:{name,role}}});
+    btn.innerHTML='Criar conta';btn.disabled=false;
+    if(error){err.textContent=error.message;err.classList.add('show');return;}
+    toast('Conta criada! Verifique seu e-mail.','success');switchAuthTab('login');
+  }else{
+    await new Promise(r=>setTimeout(r,600));
+    btn.innerHTML='Criar conta';btn.disabled=false;
+    const lu=JSON.parse(localStorage.getItem('geoamb_users')||'[]');
+    if(lu.find(u=>u.email===email)){err.textContent='E-mail ja cadastrado.';err.classList.add('show');return;}
+    const rl={tecnico:'Tecnico Ambiental',gestor:'Gestor',admin:'Administrador',viewer:'Visualizador'};
+    lu.push({email,pass:btoa(pass),name,role:rl[role]||role});
+    localStorage.setItem('geoamb_users',JSON.stringify(lu));
+    toast('Conta criada com sucesso!','success');switchAuthTab('login');
+  }
+}
+function loginDemo(){document.getElementById('login-email').value='demo@geoamb.com';document.getElementById('login-pass').value='demo123';doLogin();}
+function doLogout(){if(useSupabase&&supaClient)supaClient.auth.signOut();localStorage.removeItem('geoamb_session');currentUser=null;document.getElementById('app').style.display='none';document.getElementById('auth-screen').style.display='flex';}
+function enterApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const av=(currentUser.name||'U').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('sb-av').textContent=av;
+  document.getElementById('sb-uname').textContent=currentUser.name||currentUser.email;
+  document.getElementById('sb-urole').textContent=currentUser.role||'-';
+  loadDB().then(()=>{setDateLabel();renderDashboard();document.getElementById('badge-pend').textContent=DB.pend.filter(e=>e.status!=='Concluido').length;updateCfgStatus();});
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+let sbCollapsed=false;
+function toggleSidebar(){sbCollapsed=!sbCollapsed;document.getElementById('sidebar').classList.toggle('collapsed',sbCollapsed);document.getElementById('main-area').classList.toggle('collapsed',sbCollapsed);}
+function closeSidebar(){sbCollapsed=true;document.getElementById('sidebar').classList.add('collapsed');document.getElementById('main-area').classList.add('collapsed');document.getElementById('sb-overlay').classList.remove('active');}
+function toggleUserMenu(){const m=document.getElementById('user-menu');m.style.display=m.style.display==='none'||!m.style.display?'flex':'none';}
+
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const KEYS={emp:'geoamb_emp',pend:'geoamb_pend',anal:'geoamb_anal',mtr:'geoamb_mtr',regmon:'geoamb_regmon'};
+const SEED={
+  emp:[
+    {id:1,nome:"Postos BV Sul",cnpj:"12.345.678/0001-99",resp:"Carlos Almeida",email:"carlos@bvsul.com.br",tel:"(44) 99801-1234",end:"Av. das Industrias, 1200",mun:"Campo Mourao",uf:"PR",cep:"",nlic:"LO-2021-0034",tlic:"LO",demis:"2021-03-15",dvenc:"2026-03-15",status:"Ativa",tipoAgua:"Agua de Poco Artesiano",outorga:"Sim — outorga vigente",efluente:"Sim",tipoEfluente:"Efluente Industrial",reuso:"Nao",corpoReceptor:"Rio Campo Mourao"},
+    {id:2,nome:"Frigorifico AgroNorte",cnpj:"98.765.432/0001-11",resp:"Fernanda Lima",email:"flima@agronorte.com",tel:"(44) 99712-5678",end:"Rod. PR-323, km 12",mun:"Cianorte",uf:"PR",cep:"",nlic:"LI-2020-0015",tlic:"LI",demis:"2020-07-20",dvenc:"2025-07-20",status:"Ativa",tipoAgua:"SANEPAR",efluente:"Sim",tipoEfluente:"Efluente Agroindustrial",reuso:"Sim parcial"},
+    {id:3,nome:"Ceramica Parana",cnpj:"55.123.987/0001-44",resp:"Joao Pereira",email:"joao@ceramicapr.com",tel:"(44) 98765-4321",end:"Rua Gama, 450",mun:"Maringa",uf:"PR",cep:"",nlic:"LO-2019-0088",tlic:"LO",demis:"2019-01-10",dvenc:"2022-01-10",status:"Vencida",efluente:"Nao"},
+    {id:4,nome:"Destilaria Verde Campo",cnpj:"33.456.789/0001-22",resp:"Ana Souza",email:"ana@verdecampo.com",tel:"(44) 99634-8765",end:"Estr. Rural km 5",mun:"Goioere",uf:"PR",cep:"",nlic:"LO-2022-0012",tlic:"LO",demis:"2022-05-05",dvenc:"2027-05-05",status:"Ativa",tipoAgua:"Agua Superficial",efluente:"Sim",tipoEfluente:"Efluente Agroindustrial",reuso:"Sim total"},
+    {id:5,nome:"Supermercado MaxFome",cnpj:"77.890.123/0001-55",resp:"Roberto Dias",email:"rdias@maxfome.com",tel:"(44) 99543-2109",end:"Rua XV de Nov., 800",mun:"Umuarama",uf:"PR",cep:"",nlic:"LP-2023-0007",tlic:"LP",demis:"2023-09-12",dvenc:"2026-09-12",status:"Em Renovacao",tipoAgua:"Agua de Poco Artesiano",efluente:"Sim",tipoEfluente:"Efluente Domestico",reuso:"Nao"},
+  ],
+  pend:[
+    {id:1,emp:"Postos BV Sul",orgao:"IAT",tipo:"Condicionante",desc:"Implantacao de caixa separadora de gordura",dabertura:"2024-01-15",prazo:"2024-04-30",status:"Em Andamento",resp:"Carlos Almeida",obs:"Prazo prorrogado"},
+    {id:2,emp:"Frigorifico AgroNorte",orgao:"IBAMA",tipo:"Monitoramento",desc:"Relatorio semestral de efluente nao enviado",dabertura:"2024-02-10",prazo:"2024-02-28",status:"Aberto",resp:"Fernanda Lima",obs:"2a notificacao enviada"},
+    {id:3,emp:"Ceramica Parana",orgao:"IAT",tipo:"Adequacao",desc:"Regularizacao da chamne de emissao",dabertura:"2024-03-05",prazo:"2024-06-30",status:"Em Andamento",resp:"Joao Pereira",obs:"Projeto em elaboracao"},
+    {id:4,emp:"Destilaria Verde Campo",orgao:"PREFEITURA",tipo:"Documentacao",desc:"Renovacao de ART do responsavel tecnico",dabertura:"2024-04-01",prazo:"2024-04-15",status:"Concluido",resp:"Ana Souza",obs:"Protocolo 2024/042"},
+    {id:5,emp:"Supermercado MaxFome",orgao:"IAT",tipo:"Monitoramento",desc:"Laudo de analise de agua do poco pendente",dabertura:"2024-03-20",prazo:"2024-05-30",status:"Aberto",resp:"Roberto Dias",obs:"3a cobranca via e-mail"},
+  ],
+  anal:[
+    {id:1,emp:"Postos BV Sul",tipo:"Efluente",params:"DBO, DQO, pH, SS",period:"Semestral",ultima:"2024-01-10",lab:"LabAmb Ltda",laudo:"LA-2024-001",resultado:"Conforme",proxima:"2026-07-10",status:"Aguardando Orcamento",obs:""},
+    {id:2,emp:"Frigorifico AgroNorte",tipo:"Efluente",params:"DBO, DQO, N-Total",period:"Trimestral",ultima:"2025-01-15",lab:"EnviroLab",laudo:"EL-2024-023",resultado:"Conforme",proxima:"2026-04-15",status:"Atrasada",obs:""},
+    {id:3,emp:"Ceramica Parana",tipo:"Agua de Poco",params:"pH, turbidez, coliformes",period:"Semestral",ultima:"2024-02-20",lab:"LabAmb Ltda",laudo:"LA-2024-008",resultado:"Nao Conforme",proxima:"2026-08-20",status:"Realizada",obs:"Nao conforme em coliformes"},
+    {id:4,emp:"Destilaria Verde Campo",tipo:"Efluente",params:"DBO, DQO, pH, Temp",period:"Mensal",ultima:"2026-04-05",lab:"BioAnalise",laudo:"BA-2024-041",resultado:"Conforme",proxima:"2026-05-05",status:"Aguardando Frascos",obs:""},
+    {id:5,emp:"Supermercado MaxFome",tipo:"Agua de Poco",params:"pH, dureza, coliformes",period:"Anual",ultima:"2025-03-10",lab:"LabAmb Ltda",laudo:"LA-2023-099",resultado:"Conforme",proxima:"2026-06-10",status:"Aguardando Orcamento",obs:""},
+  ],
+  mtr:[
+    {id:1,num:"MTR-2024-001",demis:"2024-01-15",emp:"Postos BV Sul",transp:"TransResi Ltda",dest:"Destino Verde S.A.",residuo:"Residuos de Oleo Lubrificante",ibama:"I050",qtd:850,drec:"2024-01-25",status:"Concluido"},
+    {id:2,num:"MTR-2024-002",demis:"2024-01-20",emp:"Frigorifico AgroNorte",transp:"Eco Trans PR",dest:"BioDestino Ltda",residuo:"Lodo de ETE",ibama:"II062",qtd:2400,drec:"2024-01-30",status:"Concluido"},
+    {id:3,num:"MTR-2024-003",demis:"2024-02-05",emp:"Ceramica Parana",transp:"TransResi Ltda",dest:"ReciclaMax PR",residuo:"Residuos de Argila",ibama:"II059",qtd:1200,drec:"",status:"Em Transito"},
+    {id:4,num:"MTR-2024-004",demis:"2024-03-10",emp:"Destilaria Verde Campo",transp:"AgroTrans",dest:"CompostBio",residuo:"Torta de Filtro",ibama:"II062",qtd:5000,drec:"2024-03-20",status:"Concluido"},
+    {id:5,num:"MTR-2024-005",demis:"2024-04-01",emp:"Supermercado MaxFome",transp:"Eco Trans PR",dest:"Destino Verde S.A.",residuo:"Residuos Organicos",ibama:"II041",qtd:320,drec:"",status:"Pendente"},
+  ],
+  regmon:[
+    {id:1,emp:"Postos BV Sul",data:"2026-04-10",tecnico:"Carlos Almeida",tipo:"Monitoramento mensal",obs:"Verificacao geral do posto. ETE operando normalmente. Caixa separadora em obras.",itens:["ck-licenca","ck-efluente","ck-fotografia"],statusgeral:"Conforme com ressalvas"},
+    {id:2,emp:"Frigorifico AgroNorte",data:"2026-04-12",tecnico:"Fernanda Lima",tipo:"Verificacao de pendencia",obs:"Notificado sobre relatorio semestral em atraso. Responsavel comprometeu envio ate 30/04.",itens:["ck-efluente","ck-mtr"],statusgeral:"Nao conforme — pendencia gerada"},
+    {id:3,emp:"Supermercado MaxFome",data:"2026-05-02",tecnico:"Roberto Dias",tipo:"Monitoramento mensal",obs:"Visita de rotina. Poco artesiano em boas condicoes. Licenca em fase de renovacao.",itens:["ck-licenca","ck-poco","ck-fotografia"],statusgeral:"Em acompanhamento"},
+  ],
+};
+const DB={};
+
+async function loadDB(){
+  for(const[k,seed]of Object.entries(SEED)){
+    try{
+      if(useSupabase&&supaClient){
+        const tbl={emp:'empreendimentos',pend:'pendencias',anal:'analises',mtr:'mtrs',regmon:'registros_visita'}[k];
+        const{data,error}=await supaClient.from(tbl).select('*');
+        DB[k]=(!error&&data&&data.length)?data:[...seed];
+      }else{
+        const r=await window.storage?.get(KEYS[k]).catch(()=>null);
+        DB[k]=r?JSON.parse(r.value):[...seed];
+      }
+    }catch{DB[k]=[...seed];}
+  }
+}
+async function saveDB(key){
+  try{await window.storage?.set(KEYS[key],JSON.stringify(DB[key])).catch(()=>{});}catch{}
+}
+function nextId(k){return DB[k].length?Math.max(...DB[k].map(x=>x.id))+1:1;}
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+const TITLES={dashboard:['Dashboard',''],empreendimentos:['Empreendimentos','Gestao de empreendimentos'],monitoramento:['Monitoramento','Controle de licencas e visitas'],pendencias:['Pendencias','Condicionantes e notificacoes'],analises:['Analises','Efluente e Agua de Poco'],mtr:['MTR','Manifesto de Transporte de Residuos'],busca:['Busca global','']};
+let currentPanel='dashboard';
+
+function nav(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const btn=document.querySelector(`.sb-item[onclick="nav('${id}')"]`);
+  if(btn)btn.classList.add('active');
+  currentPanel=id;
+  const[t,s]=TITLES[id]||[id,''];
+  document.getElementById('topbar-title').textContent=t;
+  document.getElementById('topbar-sub').textContent=s;
+  renderPanel(id);
+  if(window.innerWidth<768)closeSidebar();
+}
+function renderPanel(id){
+  if(id==='dashboard')renderDashboard();
+  if(id==='empreendimentos'){buildFilters('emp');renderTable('emp');}
+  if(id==='monitoramento'){buildFilters('mon');renderTable('mon');renderKpis('mon');renderRegistrosVisita();}
+  if(id==='pendencias'){buildFilters('pend');renderTable('pend');renderKpis('pend');}
+  if(id==='analises'){buildFilters('anal');renderTable('anal');renderKpis('anal');renderAgendaColetas();}
+  if(id==='mtr'){buildFilters('mtr');renderTable('mtr');renderKpis('mtr');}
+}
+function switchMonTab(tab){document.querySelectorAll('#panel-monitoramento .inner-tab').forEach((t,i)=>t.classList.toggle('active',['licencas','visitas'][i]===tab));document.getElementById('montab-licencas').style.display=tab==='licencas'?'':'none';document.getElementById('montab-visitas').style.display=tab==='visitas'?'':'none';}
+function switchAnalTab(tab){document.querySelectorAll('#panel-analises .inner-tab').forEach((t,i)=>t.classList.toggle('active',['lista','agenda'][i]===tab));document.getElementById('analtab-lista').style.display=tab==='lista'?'':'none';document.getElementById('analtab-agenda').style.display=tab==='agenda'?'':'none';if(tab==='agenda')renderAgendaColetas();}
+
+/* ═══════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════ */
+function g(id){const el=document.getElementById(id);return el?el.value:'';}
+function fmtDate(d){if(!d)return'—';const p=d.split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d;}
+function diasAberto(d){if(!d)return'—';const diff=Math.floor((Date.now()-new Date(d))/86400000);const cls=diff>60?'b-red':diff>30?'b-warn':'b-green';return `<span class="badge ${cls}">${diff}d</span>`;}
+function av(name){return`<div class="avatar">${(name||'??').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div>`;}
+function diasParaColeta(d){if(!d)return null;return Math.ceil((new Date(d)-new Date())/86400000);}
+
+function badgeStatus(s){
+  const m={'Ativa':'green','Em Renovacao':'warn','Vencida':'red','Suspensa':'gray','Aberto':'red','Em Andamento':'warn','Concluido':'green','Aguardando':'blue','Realizada':'green','Atrasada':'red','Nao Conforme':'red','Conforme':'teal','Em Transito':'warn','Pendente':'red','Aguardando Orcamento':'orange','Aguardando Frascos':'sky','Agendada':'blue','Coletada':'teal','Aguardando Laudo':'purple','Conforme com ressalvas':'warn','Nao conforme — pendencia gerada':'red','Em acompanhamento':'blue'};
+  return`<span class="badge b-${m[s]||'gray'}">${s}</span>`;
+}
+
+/* ═══════════════════════════════════════════════
+   TABLE CONFIGS
+═══════════════════════════════════════════════ */
+const TABLES={
+  emp:{
+    heads:['Empreendimento','Municipio','Licenca','Tipo','Vencimento','Status',''],
+    row:e=>`<td><div class="emp-cell">${av(e.nome)}<div><div class="name">${e.nome}</div><div class="sub">${e.cnpj}</div></div></div></td><td class="td-m">${e.mun} — ${e.uf}</td><td class="td-c">${e.nlic||'—'}</td><td><span class="badge b-gray">${e.tlic}</span></td><td class="td-c">${fmtDate(e.dvenc)}</td><td>${badgeStatus(e.status)}</td><td><div class="action-cell"><button class="btn btn-o btn-sm" onclick='editEmp(${e.id})'>Editar</button><button class="btn btn-d btn-sm" onclick='delItem("emp",${e.id})'>Del</button></div></td>`,
+    filter:(e,q)=>[e.nome,e.cnpj,e.mun,e.resp,e.nlic].some(f=>(f||'').toLowerCase().includes(q)),
+    filterField:'status',filterValues:['Ativa','Em Renovacao','Vencida','Suspensa'],
+  },
+  mon:{
+    heads:['Empreendimento','Municipio','Licenca','Tipo','Dt. Emissao','Vencimento','Status',''],
+    row:e=>`<td><div class="emp-cell">${av(e.nome)}<div><div class="name">${e.nome}</div><div class="sub">${e.resp}</div></div></div></td><td class="td-m">${e.mun} — ${e.uf}</td><td class="td-c">${e.nlic||'—'}</td><td><span class="badge b-gray">${e.tlic}</span></td><td class="td-c">${fmtDate(e.demis)}</td><td class="td-c">${fmtDate(e.dvenc)}</td><td class="editable-cell" onclick='editStatusEmp(${e.id},this)'>${badgeStatus(e.status)}</td><td><button class="btn btn-o btn-sm" onclick='editEmp(${e.id})'>Editar</button></td>`,
+    filter:(e,q)=>[e.nome,e.mun,e.nlic,e.resp].some(f=>(f||'').toLowerCase().includes(q)),
+    filterField:'status',filterValues:['Ativa','Em Renovacao','Vencida','Suspensa'],source:()=>DB.emp,
+  },
+  pend:{
+    heads:['Empreendimento','Orgao','Tipo','Descricao','Abertura','Prazo','Dias','Status',''],
+    row:e=>`<td><span style="font-weight:600">${e.emp}</span></td><td><span class="badge b-purple">${e.orgao||'—'}</span></td><td class="td-m" style="font-size:12px">${e.tipo||'—'}</td><td style="max-width:180px;white-space:normal;font-size:12px;color:var(--tx2)">${e.desc}</td><td class="td-c">${fmtDate(e.dabertura)}</td><td class="td-c">${fmtDate(e.prazo)}</td><td>${diasAberto(e.dabertura)}</td><td class="editable-cell" onclick='editStatusPend(${e.id},this)'>${badgeStatus(e.status)}</td><td><div class="action-cell"><button class="btn btn-o btn-sm" onclick='editPend(${e.id})'>Ed</button><button class="btn btn-d btn-sm" onclick='delItem("pend",${e.id})'>Del</button></div></td>`,
+    filter:(e,q)=>[e.emp,e.tipo,e.desc,e.resp,e.orgao].some(f=>(f||'').toLowerCase().includes(q)),
+    filterField:'status',filterValues:['Aberto','Em Andamento','Concluido'],
+  },
+  anal:{
+    heads:['Empreendimento','Tipo','Period.','Ultima','Proxima','Lab.','Resultado','Status',''],
+    row:e=>`<td><span style="font-weight:600">${e.emp}</span></td><td><span class="badge b-teal">${e.tipo}</span></td><td><span class="badge b-gray">${e.period}</span></td><td class="td-c">${fmtDate(e.ultima)}</td><td class="td-c">${fmtDate(e.proxima)}</td><td class="td-m" style="font-size:12px">${e.lab}</td><td>${badgeStatus(e.resultado)}</td><td class="editable-cell" onclick='editStatusAnal(${e.id},this)'>${badgeStatus(e.status)}</td><td><div class="action-cell"><button class="btn btn-o btn-sm" onclick='editAnal(${e.id})'>Ed</button><button class="btn btn-d btn-sm" onclick='delItem("anal",${e.id})'>Del</button></div></td>`,
+    filter:(e,q)=>[e.emp,e.tipo,e.params,e.lab,e.laudo].some(f=>(f||'').toLowerCase().includes(q)),
+    filterField:'status',filterValues:['Aguardando Orcamento','Aguardando Frascos','Agendada','Coletada','Aguardando Laudo','Realizada','Atrasada'],
+  },
+  mtr:{
+    heads:['N. MTR','Empreendimento','Transportadora','Destinataria','Residuo','Qtde','Dt. Receb.','Status',''],
+    row:e=>`<td class="td-c">${e.num}</td><td><span style="font-weight:600">${e.emp}</span></td><td class="td-m" style="font-size:12px">${e.transp}</td><td class="td-m" style="font-size:12px">${e.dest}</td><td style="max-width:130px;white-space:normal;font-size:12px;color:var(--tx2)">${e.residuo}</td><td class="td-c">${Number(e.qtd||0).toLocaleString('pt-BR')} kg</td><td class="td-c">${fmtDate(e.drec)}</td><td class="editable-cell" onclick='editStatusMtr(${e.id},this)'>${badgeStatus(e.status)}</td><td><div class="action-cell"><button class="btn btn-o btn-sm" onclick='editMtr(${e.id})'>Ed</button><button class="btn btn-d btn-sm" onclick='delItem("mtr",${e.id})'>Del</button></div></td>`,
+    filter:(e,q)=>[e.num,e.emp,e.transp,e.dest,e.residuo].some(f=>(f||'').toLowerCase().includes(q)),
+    filterField:'status',filterValues:['Pendente','Em Transito','Concluido'],
+  },
+};
+
+function mkSel(opts,cur,cb){const s=document.createElement('select');s.className='inline-select';opts.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;if(o===cur)op.selected=true;s.appendChild(op);});s.addEventListener('change',()=>cb(s.value));s.addEventListener('blur',()=>renderPanel(currentPanel));return s;}
+function editStatusEmp(id,cell){const e=DB.emp.find(x=>x.id===id);if(!e)return;cell.innerHTML='';cell.appendChild(mkSel(['Ativa','Em Renovacao','Vencida','Suspensa'],e.status,v=>{e.status=v;saveDB('emp');toast('Status atualizado','success');}));cell.querySelector('select').focus();}
+function editStatusPend(id,cell){const e=DB.pend.find(x=>x.id===id);if(!e)return;cell.innerHTML='';cell.appendChild(mkSel(['Aberto','Em Andamento','Concluido'],e.status,v=>{e.status=v;saveDB('pend');document.getElementById('badge-pend').textContent=DB.pend.filter(e=>e.status!=='Concluido').length;toast('Status atualizado','success');}));cell.querySelector('select').focus();}
+function editStatusAnal(id,cell){const e=DB.anal.find(x=>x.id===id);if(!e)return;cell.innerHTML='';cell.appendChild(mkSel(['Aguardando Orcamento','Aguardando Frascos','Agendada','Coletada','Aguardando Laudo','Realizada','Atrasada'],e.status,v=>{e.status=v;saveDB('anal');toast('Status atualizado','success');}));cell.querySelector('select').focus();}
+function editStatusMtr(id,cell){const e=DB.mtr.find(x=>x.id===id);if(!e)return;cell.innerHTML='';cell.appendChild(mkSel(['Pendente','Em Transito','Concluido'],e.status,v=>{e.status=v;saveDB('mtr');toast('Status atualizado','success');}));cell.querySelector('select').focus();}
+
+const AF={emp:{},mon:{},pend:{},anal:{},mtr:{}};
+function buildFilters(key){const cfg=TABLES[key];if(!cfg.filterField){const el=document.getElementById('filters-'+key);if(el)el.innerHTML='';return;}const el=document.getElementById('filters-'+key);if(!el)return;el.innerHTML=`<button class="chip ${!AF[key][cfg.filterField]?'active':''}" onclick="setF('${key}','${cfg.filterField}','')">Todos</button>`+cfg.filterValues.map(v=>`<button class="chip ${AF[key][cfg.filterField]===v?'active':''}" onclick="setF('${key}','${cfg.filterField}','${v}')">${v}</button>`).join('');}
+function setF(key,field,val){AF[key][field]=val;buildFilters(key);renderTable(key);}
+function renderTable(key){const cfg=TABLES[key];const src=cfg.source?cfg.source():DB[key];const q=(document.getElementById('search-'+key)?.value||'').toLowerCase();let rows=src.filter(e=>cfg.filter(e,q));const af=AF[key];if(af&&cfg.filterField&&af[cfg.filterField])rows=rows.filter(e=>e[cfg.filterField]===af[cfg.filterField]);document.getElementById('thead-'+key).innerHTML=cfg.heads.map(h=>`<th>${h}</th>`).join('');const tb=document.getElementById('tbody-'+key);if(!rows.length){tb.innerHTML=`<tr><td colspan="${cfg.heads.length}" style="padding:2.5rem;text-align:center;color:var(--tx3)">Nenhum registro encontrado.</td></tr>`;}else{tb.innerHTML=rows.map(e=>`<tr>${cfg.row(e)}</tr>`).join('');}}
+
+/* ═══════════════════════════════════════════════
+   KPI
+═══════════════════════════════════════════════ */
+function kc(cls,lbl,val,sub){return`<div class="kpi-card ${cls}"><div class="kpi-lbl">${lbl}</div><div class="kpi-val">${val}</div>${sub?`<div class="kpi-sub">${sub}</div>`:''}</div>`;}
+function renderKpis(k){const el=document.getElementById(k+'-kpis');if(!el)return;if(k==='mon'){const d=DB.emp;el.innerHTML=kc('green','Total',d.length,'empreend.')+kc('blue','Ativas',d.filter(e=>e.status==='Ativa').length,'licencas')+kc('warn','Em renovacao',d.filter(e=>e.status==='Em Renovacao').length,'')+kc('red','Vencidas',d.filter(e=>e.status==='Vencida').length,'');}if(k==='pend'){const d=DB.pend;el.innerHTML=kc('purple','Total',d.length,'pendencias')+kc('red','Abertas',d.filter(e=>e.status==='Aberto').length,'')+kc('warn','Em andamento',d.filter(e=>e.status==='Em Andamento').length,'')+kc('green','Concluidas',d.filter(e=>e.status==='Concluido').length,'');}if(k==='anal'){const d=DB.anal;el.innerHTML=kc('teal','Total',d.length,'analises')+kc('red','Atrasadas',d.filter(e=>e.status==='Atrasada').length,'')+kc('orange','Aguard. Orc.',d.filter(e=>e.status==='Aguardando Orcamento').length,'')+kc('sky','Aguard. Frascos',d.filter(e=>e.status==='Aguardando Frascos').length,'')+kc('green','Realizadas',d.filter(e=>e.status==='Realizada').length,'');}if(k==='mtr'){const d=DB.mtr;const kg=d.reduce((a,e)=>a+(Number(e.qtd)||0),0);el.innerHTML=kc('teal','Total MTRs',d.length,'')+kc('green','Concluidos',d.filter(e=>e.status==='Concluido').length,'')+kc('warn','Em transito',d.filter(e=>e.status==='Em Transito').length,'')+kc('red','Pendentes',d.filter(e=>e.status==='Pendente').length,'')+kc('blue','Volume total',kg.toLocaleString('pt-BR'),'kg');}}
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════ */
+function renderDashboard(){
+  const emp=DB.emp,pend=DB.pend,anal=DB.anal,mtr=DB.mtr;
+  const ab=pend.filter(e=>e.status!=='Concluido').length;
+  document.getElementById('badge-pend').textContent=ab;
+  const at=anal.filter(e=>e.status==='Atrasada').length;
+  const vm=DB.regmon.filter(r=>{if(!r.data)return false;const d=new Date(r.data),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}).length;
+  document.getElementById('dash-hero').innerHTML=`<div class="dash-hero"><div class="dh-title">Painel de Controle <span>Ambiental</span></div><div class="dh-sub">Gestao integrada de postos, licencas, monitoramento e analises</div><div class="dh-stats"><div class="dh-stat"><div class="dh-val">${emp.length}</div><div class="dh-lbl">Empreendimentos</div><div class="dh-badge ok">${emp.filter(e=>e.status==='Ativa').length} ativas</div></div><div class="dh-stat"><div class="dh-val">${ab}</div><div class="dh-lbl">Pendencias abertas</div><div class="dh-badge ${ab>3?'al':'ok'}">IAT/IBAMA</div></div><div class="dh-stat"><div class="dh-val">${at}</div><div class="dh-lbl">Analises atrasadas</div><div class="dh-badge ${at>0?'al':'ok'}">coletas</div></div><div class="dh-stat"><div class="dh-val">${vm}</div><div class="dh-lbl">Visitas este mes</div><div class="dh-badge ok">monitoramento</div></div></div></div>`;
+  let al='';
+  emp.filter(e=>e.status==='Vencida').length&&(al+=`<div class="alert-strip danger"><div class="al-body"><div class="al-title">Licencas vencidas</div><div class="al-list">${emp.filter(e=>e.status==='Vencida').map(e=>e.nome).join(', ')}</div></div><button class="btn btn-sm" onclick="nav('monitoramento')" style="background:var(--red-lt);color:var(--red);border:1px solid var(--red-bd)">Ver</button></div>`);
+  at&&(al+=`<div class="alert-strip warn"><div class="al-body"><div class="al-title">Analises com coleta atrasada</div><div class="al-list">${anal.filter(e=>e.status==='Atrasada').map(e=>e.emp+' ('+e.tipo+')').join(', ')}</div></div><button class="btn btn-sm" onclick="nav('analises')" style="background:var(--warn-lt);color:var(--warn);border:1px solid var(--warn-bd)">Ver</button></div>`);
+  pend.filter(e=>e.status==='Aberto').length>2&&(al+=`<div class="alert-strip info"><div class="al-body"><div class="al-title">${pend.filter(e=>e.status==='Aberto').length} pendencias em aberto</div><div class="al-list">${pend.filter(e=>e.status==='Aberto').slice(0,3).map(e=>e.emp).join(', ')}</div></div><button class="btn btn-sm" onclick="nav('pendencias')" style="background:var(--blue-lt);color:var(--blue);border:1px solid var(--blue-bd)">Ver</button></div>`);
+  document.getElementById('dash-alertas').innerHTML=al?`<div style="margin-bottom:1.125rem">${al}</div>`:'';
+  document.getElementById('dash-kpis').innerHTML=kc('green','Empreendimentos',emp.length,'cadastrados')+kc('blue','Licencas ativas',emp.filter(e=>e.status==='Ativa').length,'')+kc('warn','Em renovacao',emp.filter(e=>e.status==='Em Renovacao').length,'')+kc('red','Vencidas',emp.filter(e=>e.status==='Vencida').length,'')+kc('teal','Analises atrasadas',at,'')+kc('purple','MTRs pendentes',mtr.filter(e=>e.status==='Pendente').length,'');
+  const lS=['Ativa','Em Renovacao','Vencida','Suspensa'],lC=['var(--green)','var(--warn)','var(--red)','var(--gray)'];
+  document.getElementById('chart-licencas').innerHTML=lS.map((s,i)=>{const c=emp.filter(e=>e.status===s).length,p=emp.length?Math.round(c/emp.length*100):0;return`<div style="margin-bottom:.625rem"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px;color:var(--tx2)">${s}</span><span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:${lC[i]};font-weight:700">${c}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${lC[i]}"></div></div></div>`;}).join('');
+  const pE={};pend.filter(e=>e.status!=='Concluido').forEach(e=>{pE[e.emp]=(pE[e.emp]||0)+1;});const ps=Object.entries(pE).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('chart-pendencias').innerHTML=ps.length?ps.map(([n,c])=>`<div style="margin-bottom:.625rem"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px;color:var(--tx2);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n}</span><span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--warn);font-weight:700">${c}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${Math.min(100,c*25)}%;background:var(--warn)"></div></div></div>`).join(''):'<p style="color:var(--tx3);font-size:12px">Nenhuma pendencia aberta.</p>';
+  const today=new Date();today.setHours(0,0,0,0);const in30=new Date(today.getTime()+30*86400000);const prx=anal.filter(e=>{if(!e.proxima)return false;const d=new Date(e.proxima);return d>=today&&d<=in30;});
+  document.getElementById('chart-analises').innerHTML=prx.length?prx.map(e=>`<div style="display:flex;align-items:center;gap:7px;padding:.38rem 0;border-bottom:1px solid var(--bdr)"><span class="badge b-teal" style="flex-shrink:0">${e.tipo}</span><span style="font-size:12px;flex:1;color:var(--tx2)">${e.emp}</span><span style="font-size:10.5px;font-family:'JetBrains Mono',monospace;color:var(--warn);font-weight:700">${fmtDate(e.proxima)}</span></div>`).join(''):'<p style="color:var(--tx3);font-size:12px">Nenhuma analise nos proximos 30 dias.</p>';
+  const mS=['Concluido','Em Transito','Pendente'],mC=['var(--green)','var(--warn)','var(--red)'];
+  document.getElementById('chart-mtr').innerHTML=mS.map((s,i)=>{const c=mtr.filter(e=>e.status===s).length,p=mtr.length?Math.round(c/mtr.length*100):0;return`<div style="margin-bottom:.625rem"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px;color:var(--tx2)">${s}</span><span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:${mC[i]};font-weight:700">${c}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:${mC[i]}"></div></div></div>`;}).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   AGENDA COLETAS
+═══════════════════════════════════════════════ */
+function renderAgendaColetas(){
+  const today=new Date();today.setHours(0,0,0,0);
+  const sorted=[...DB.anal].filter(e=>e.proxima).sort((a,b)=>new Date(a.proxima)-new Date(b.proxima));
+  const at=sorted.filter(e=>new Date(e.proxima)<today),prx=sorted.filter(e=>new Date(e.proxima)>=today);
+  const in30=sorted.filter(e=>{const d=diasParaColeta(e.proxima);return d>=0&&d<=30;}).length;
+  const in60=sorted.filter(e=>{const d=diasParaColeta(e.proxima);return d>30&&d<=60;}).length;
+  document.getElementById('agenda-kpis').innerHTML=kc('red','Coletas atrasadas',at.length,'')+kc('warn','Proximos 30 dias',in30,'')+kc('blue','30-60 dias',in60,'')+kc('green','Realizadas',DB.anal.filter(e=>e.status==='Realizada').length,'');
+  let html='';
+  if(at.length)html+=`<div style="font-size:9.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;font-weight:700">Atrasadas</div><div class="coleta-tl" style="margin-bottom:1.25rem">`+at.map(e=>cRow(e,today)).join('')+'</div>';
+  if(prx.length)html+=`<div style="font-size:9.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:.5rem;font-weight:700">Proximas coletas</div><div class="coleta-tl">`+prx.map(e=>cRow(e,today)).join('')+'</div>';
+  if(!sorted.length)html='<div class="empty-state"><p>Nenhuma coleta agendada.</p></div>';
+  document.getElementById('agenda-coletas').innerHTML=html;
+}
+function cRow(e,today){const d=diasParaColeta(e.proxima),isAt=d<0,cls=isAt?'urgente':d<=15?'proxima':'ok';const dt=isAt?`<span class="c-dias red">${Math.abs(d)}d atraso</span>`:d===0?`<span class="c-dias warn">Hoje</span>`:`<span class="c-dias ${d<=15?'warn':'green'}">${d}d</span>`;return`<div class="coleta-row ${cls}"><div style="flex:1;min-width:0"><div class="c-emp">${e.emp}</div><div class="c-sub">${e.tipo} · ${e.period}</div></div>${badgeStatus(e.status)}<div class="c-meta">${fmtDate(e.proxima)}<br><span style="color:var(--tx3)">${e.lab||'—'}</span></div>${dt}</div>`;}
+
+/* ═══════════════════════════════════════════════
+   REGISTROS VISITA
+═══════════════════════════════════════════════ */
+const MESES=['Janeiro','Fevereiro','Marco','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+let _mes=new Date().getMonth(),_ano=new Date().getFullYear();
+function shiftMes(d){_mes+=d;if(_mes<0){_mes=11;_ano--;}if(_mes>11){_mes=0;_ano++;}renderRegistrosVisita();}
+function mKey(r){if(!r.data)return'';const d=new Date(r.data);return`${d.getFullYear()}-${String(d.getMonth()).padStart(2,'0')}`;}
+function mKeyOf(m,a){return`${a}-${String(m).padStart(2,'0')}`;}
+const ICKL={'ck-licenca':'Licenca','ck-efluente':'Efluente','ck-poco':'Poco','ck-residuos':'Residuos','ck-mtr':'MTR','ck-fotografia':'Fotos'};
+function regCard(r,cb){return`<div class="mon-card"><div class="mon-hd"><div style="display:flex;align-items:center;gap:8px">${av(r.emp)}<div><div style="font-weight:700;font-size:13px">${r.emp}</div><div class="td-m" style="font-size:11.5px">${r.tecnico||'—'} — ${r.tipo||'—'}</div></div></div><div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap"><span class="td-c">Data: ${fmtDate(r.data)}</span>${badgeStatus(r.statusgeral||'Em acompanhamento')}<div class="action-cell"><button class="btn btn-o btn-sm" onclick="editRegMon(${r.id})">Editar</button><button class="btn btn-d btn-sm" onclick="${cb}">Del</button></div></div></div><div class="mon-obs">${r.obs}</div>${(r.itens||[]).length?`<div class="mon-tags">${(r.itens||[]).map(i=>`<span class="badge b-gray">${ICKL[i]||i}</span>`).join('')}</div>`:''}</div>`;}
+function renderRegistrosVisita(){
+  const sel=document.getElementById('filter-regmon-emp');const fE=sel?sel.value:'';
+  const emps=[...new Set(DB.emp.map(e=>e.nome))];
+  sel.innerHTML='<option value="">Todos os postos</option>'+emps.map(n=>`<option value="${n}" ${fE===n?'selected':''}>${n}</option>`).join('');sel.value=fE;
+  document.getElementById('mes-nav-label').textContent=`${MESES[_mes]} ${_ano}`;
+  const chave=mKeyOf(_mes,_ano);
+  let regs=DB.regmon.filter(r=>mKey(r)===chave);if(fE)regs=regs.filter(r=>r.emp===fE);regs.sort((a,b)=>new Date(b.data)-new Date(a.data));
+  const tv=regs.length,pv=new Set(regs.map(r=>r.emp)).size,tp=DB.emp.length;
+  const cf=regs.filter(r=>r.statusgeral==='Conforme').length,nc=regs.filter(r=>r.statusgeral==='Nao conforme — pendencia gerada').length;
+  document.getElementById('mes-resumo-kpis').innerHTML=kc('blue','Visitas no mes',tv,'')+kc('green','Postos visitados',`${pv}/${tp}`,'')+kc('teal','Conformes',cf,'')+kc('red','Com pendencia',nc,'');
+  const cont=document.getElementById('registros-visita-list');
+  if(!regs.length){const isNow=_mes===new Date().getMonth()&&_ano===new Date().getFullYear();cont.innerHTML=`<div class="empty-state"><p>Nenhuma visita em ${MESES[_mes]} ${_ano}.</p>${isNow?`<button class="btn btn-p btn-sm" style="margin-top:1rem" onclick="openModal('regmon')">+ Registrar primeira visita</button>`:''}</div>`;}
+  else cont.innerHTML=regs.map(r=>regCard(r,`delItem('regmon',${r.id});renderRegistrosVisita()`)).join('');
+  const outros={};DB.regmon.forEach(r=>{const k=mKey(r);if(k&&k!==chave){if(!outros[k])outros[k]=[];outros[k].push(r);}});
+  const mk=Object.keys(outros).sort((a,b)=>b.localeCompare(a));
+  const hc=document.getElementById('historico-meses');
+  if(!mk.length){hc.innerHTML='';return;}
+  hc.innerHTML=`<div style="font-size:9.5px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:.625rem;border-top:1px solid var(--bdr);padding-top:1rem;font-weight:700">Historico de meses anteriores</div>${mk.map(k=>{const[ano,mi]=k.split('-');const mn=MESES[parseInt(mi)];let rs=outros[k];if(fE)rs=rs.filter(r=>r.emp===fE);if(!rs.length)return'';const did=`hist-${k.replace('-','_')}`;const ps2=new Set(rs.map(r=>r.emp)).size;return`<div style="margin-bottom:.4rem"><button onclick="tgHist('${did}')" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:.55rem .875rem;background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rl);cursor:pointer;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--tx);transition:all .12s" onmouseover="this.style.background='var(--surf2)'" onmouseout="this.style.background='var(--surf)'"><span style="display:flex;align-items:center;gap:.5rem"><span style="font-weight:700">${mn} ${ano}</span><span class="badge b-gray">${rs.length} visita${rs.length!==1?'s':''}</span><span class="badge b-blue">${ps2} posto${ps2!==1?'s':''}</span></span><span id="ico-${did}" style="font-size:10px;color:var(--tx3)">v</span></button><div id="${did}" style="display:none;padding:.5rem 0 0">${rs.map(r=>regCard(r,`delItem('regmon',${r.id});renderRegistrosVisita()`)).join('')}</div></div>`;}).filter(Boolean).join('')}`;
+}
+function tgHist(id){const el=document.getElementById(id),ico=document.getElementById('ico-'+id);const open=el.style.display!=='none';el.style.display=open?'none':'block';if(ico)ico.textContent=open?'v':'^';}
+
+/* ═══════════════════════════════════════════════
+   BUSCA GLOBAL
+═══════════════════════════════════════════════ */
+function renderBusca(){
+  const q=document.getElementById('search-global').value.toLowerCase().trim(),el=document.getElementById('busca-result');
+  if(!q){el.innerHTML='<div class="empty-state"><p>Digite para pesquisar.</p><small>Busca por nome, CNPJ, municipio, responsavel...</small></div>';return;}
+  const res=DB.emp.filter(e=>[e.nome,e.cnpj,e.mun,e.resp,e.nlic,e.end].some(f=>(f||'').toLowerCase().includes(q)));
+  if(!res.length){el.innerHTML='<div class="empty-state"><p>Nenhum resultado encontrado.</p></div>';return;}
+  el.innerHTML=res.map(e=>{const pd=DB.pend.filter(p=>p.emp===e.nome&&p.status!=='Concluido').length,an=DB.anal.filter(a=>a.emp===e.nome).length,ms=DB.mtr.filter(m=>m.emp===e.nome).length,rg=DB.regmon.filter(r=>r.emp===e.nome).length;return`<div style="background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rxl);padding:1.25rem;margin-bottom:.75rem;box-shadow:0 1px 4px rgba(0,0,0,.04)"><div style="display:flex;align-items:center;gap:9px;margin-bottom:.875rem">${av(e.nome)}<div style="flex:1"><div style="font-weight:700;font-size:14px">${e.nome}</div><div class="td-c">${e.mun} — ${e.uf} · ${e.cnpj}</div></div>${badgeStatus(e.status)}<span class="badge b-gray">${e.tlic}</span><button class="btn btn-o btn-sm" onclick="editEmp(${e.id})">Editar</button></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;padding-top:.75rem;border-top:1px solid var(--bdr)"><div style="text-align:center;padding:.5rem;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)"><div style="font-size:1.25rem;font-weight:700;color:var(--purple)">${pd}</div><div style="font-size:9.5px;color:var(--tx3);font-family:'JetBrains Mono',monospace">pendencias</div></div><div style="text-align:center;padding:.5rem;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)"><div style="font-size:1.25rem;font-weight:700;color:var(--teal)">${an}</div><div style="font-size:9.5px;color:var(--tx3);font-family:'JetBrains Mono',monospace">analises</div></div><div style="text-align:center;padding:.5rem;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)"><div style="font-size:1.25rem;font-weight:700;color:var(--orange)">${ms}</div><div style="font-size:9.5px;color:var(--tx3);font-family:'JetBrains Mono',monospace">MTRs</div></div><div style="text-align:center;padding:.5rem;background:var(--surf2);border-radius:var(--r);border:1px solid var(--bdr)"><div style="font-size:1.25rem;font-weight:700;color:var(--blue)">${rg}</div><div style="font-size:9.5px;color:var(--tx3);font-family:'JetBrains Mono',monospace">visitas</div></div></div></div>`;}).join('');
+}
+
+/* ═══════════════════════════════════════════════
+   MODALS + CRUD
+═══════════════════════════════════════════════ */
+function fillEmpSelects(){['pend-emp','anal-emp','mtr-emp','regmon-emp'].forEach(id=>{const s=document.getElementById(id);if(s)s.innerHTML=DB.emp.map(x=>`<option value="${x.nome}">${x.nome}</option>`).join('');});}
+
+function clearForm(ids){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;if(el.type==='checkbox')el.checked=false;else if(el.tagName==='SELECT')el.selectedIndex=0;else el.value='';});}
+
+function openModal(key){
+  fillEmpSelects();
+  const empF=['emp-nome','emp-cnpj','emp-resp','emp-email','emp-tel','emp-end','emp-mun','emp-cep','emp-nlic','emp-demis','emp-dvenc','emp-corpo-receptor'];
+  const pendF=['pend-emp','pend-orgao','pend-tipo','pend-desc','pend-dabertura','pend-prazo','pend-resp','pend-obs'];
+  const analF=['anal-emp','anal-params','anal-ultima','anal-proxima','anal-lab','anal-laudo','anal-obs'];
+  const mtrF=['mtr-num','mtr-demis','mtr-emp','mtr-transp','mtr-dest','mtr-residuo','mtr-ibama','mtr-qtd','mtr-drec'];
+  const regF=['regmon-emp','regmon-data','regmon-tecnico','regmon-tipo','regmon-obs','ck-licenca','ck-efluente','ck-poco','ck-residuos','ck-mtr','ck-fotografia'];
+  if(key==='emp'){clearForm(empF);document.getElementById('modal-emp-title').textContent='Cadastrar empreendimento';document.getElementById('modal-emp-sub').textContent='Novo posto';document.getElementById('btn-salvar-emp').textContent='Cadastrar';document.getElementById('btn-salvar-emp').onclick=salvarEmp;toggleEfluenteFields();}
+  if(key==='pend'){clearForm(pendF);document.getElementById('modal-pend-title').textContent='Nova pendencia';document.getElementById('btn-salvar-pend').textContent='Registrar';document.getElementById('btn-salvar-pend').onclick=salvarPend;}
+  if(key==='anal'){clearForm(analF);document.getElementById('modal-anal-title').textContent='Nova analise';document.getElementById('modal-anal-sub').textContent='Efluente / Agua de Poco / Atmosferica';document.getElementById('btn-salvar-anal').textContent='Registrar';document.getElementById('btn-salvar-anal').onclick=salvarAnal;}
+  if(key==='mtr'){clearForm(mtrF);document.getElementById('modal-mtr-title').textContent='Novo MTR';document.getElementById('btn-salvar-mtr').textContent='Registrar';document.getElementById('btn-salvar-mtr').onclick=salvarMtr;}
+  if(key==='regmon'){clearForm(regF);document.getElementById('modal-regmon-title').textContent='Registrar visita de monitoramento';document.getElementById('btn-salvar-regmon').textContent='Registrar visita';document.getElementById('btn-salvar-regmon').onclick=salvarRegMon;}
+  _editId=null;
+  document.getElementById('modal-'+key).classList.remove('hidden');
+}
+function closeModal(k){document.getElementById('modal-'+k).classList.add('hidden');}
+
+let _editId=null;
+
+/* EDIT */
+function editEmp(id){const e=DB.emp.find(x=>x.id===id);if(!e)return;_editId=id;document.getElementById('modal-emp-title').textContent='Editar empreendimento';document.getElementById('modal-emp-sub').textContent=e.nome;document.getElementById('btn-salvar-emp').textContent='Salvar alteracoes';document.getElementById('btn-salvar-emp').onclick=atualizarEmp;const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};s('emp-nome',e.nome);s('emp-cnpj',e.cnpj);s('emp-resp',e.resp);s('emp-email',e.email);s('emp-tel',e.tel);s('emp-end',e.end);s('emp-mun',e.mun);s('emp-uf',e.uf);s('emp-cep',e.cep);s('emp-nlic',e.nlic);s('emp-tlic',e.tlic);s('emp-demis',e.demis);s('emp-dvenc',e.dvenc);s('emp-status',e.status);s('emp-tipo-agua',e.tipoAgua||'');s('emp-outorga',e.outorga||'');s('emp-efluente',e.efluente||'Nao');s('emp-tipo-efluente',e.tipoEfluente||'');s('emp-reuso',e.reuso||'');s('emp-corpo-receptor',e.corpoReceptor||'');toggleEfluenteFields();document.getElementById('modal-emp').classList.remove('hidden');}
+function atualizarEmp(){const e=DB.emp.find(x=>x.id===_editId);if(!e)return;Object.assign(e,{nome:g('emp-nome'),cnpj:g('emp-cnpj'),resp:g('emp-resp'),email:g('emp-email'),tel:g('emp-tel'),end:g('emp-end'),mun:g('emp-mun'),uf:g('emp-uf'),cep:g('emp-cep'),nlic:g('emp-nlic'),tlic:g('emp-tlic'),demis:g('emp-demis'),dvenc:g('emp-dvenc'),status:g('emp-status'),tipoAgua:g('emp-tipo-agua'),outorga:g('emp-outorga'),efluente:g('emp-efluente'),tipoEfluente:g('emp-tipo-efluente'),reuso:g('emp-reuso'),corpoReceptor:g('emp-corpo-receptor')});saveDB('emp');closeModal('emp');toast(`"${e.nome}" atualizado!`,'success');renderPanel(currentPanel);}
+
+function editPend(id){const e=DB.pend.find(x=>x.id===id);if(!e)return;_editId=id;fillEmpSelects();document.getElementById('modal-pend-title').textContent='Editar pendencia';document.getElementById('btn-salvar-pend').textContent='Salvar';document.getElementById('btn-salvar-pend').onclick=atualizarPend;const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};s('pend-emp',e.emp);s('pend-orgao',e.orgao||'');s('pend-tipo',e.tipo||'');s('pend-status',e.status);s('pend-desc',e.desc);s('pend-dabertura',e.dabertura);s('pend-prazo',e.prazo);s('pend-resp',e.resp);s('pend-obs',e.obs);document.getElementById('modal-pend').classList.remove('hidden');}
+function atualizarPend(){const e=DB.pend.find(x=>x.id===_editId);if(!e)return;Object.assign(e,{emp:g('pend-emp'),orgao:g('pend-orgao'),tipo:g('pend-tipo'),status:g('pend-status'),desc:g('pend-desc'),dabertura:g('pend-dabertura'),prazo:g('pend-prazo'),resp:g('pend-resp'),obs:g('pend-obs')});saveDB('pend');document.getElementById('badge-pend').textContent=DB.pend.filter(e=>e.status!=='Concluido').length;closeModal('pend');toast('Pendencia atualizada!','success');renderPanel(currentPanel);}
+
+function editAnal(id){const e=DB.anal.find(x=>x.id===id);if(!e)return;_editId=id;fillEmpSelects();document.getElementById('modal-anal-title').textContent='Editar analise';document.getElementById('modal-anal-sub').textContent=e.emp;document.getElementById('btn-salvar-anal').textContent='Salvar';document.getElementById('btn-salvar-anal').onclick=atualizarAnal;const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};s('anal-emp',e.emp);s('anal-tipo',e.tipo);s('anal-period',e.period);s('anal-params',e.params);s('anal-ultima',e.ultima);s('anal-proxima',e.proxima);s('anal-lab',e.lab);s('anal-laudo',e.laudo);s('anal-resultado',e.resultado);s('anal-status',e.status);s('anal-obs',e.obs||'');document.getElementById('modal-anal').classList.remove('hidden');}
+function atualizarAnal(){const e=DB.anal.find(x=>x.id===_editId);if(!e)return;Object.assign(e,{emp:g('anal-emp'),tipo:g('anal-tipo'),params:g('anal-params'),period:g('anal-period'),ultima:g('anal-ultima'),lab:g('anal-lab'),laudo:g('anal-laudo'),resultado:g('anal-resultado'),proxima:g('anal-proxima'),status:g('anal-status'),obs:g('anal-obs')});saveDB('anal');closeModal('anal');toast('Analise atualizada!','success');renderPanel(currentPanel);}
+
+function editMtr(id){const e=DB.mtr.find(x=>x.id===id);if(!e)return;_editId=id;fillEmpSelects();document.getElementById('modal-mtr-title').textContent='Editar MTR';document.getElementById('btn-salvar-mtr').textContent='Salvar';document.getElementById('btn-salvar-mtr').onclick=atualizarMtr;const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};s('mtr-num',e.num);s('mtr-demis',e.demis);s('mtr-emp',e.emp);s('mtr-transp',e.transp);s('mtr-dest',e.dest);s('mtr-residuo',e.residuo);s('mtr-ibama',e.ibama);s('mtr-qtd',e.qtd);s('mtr-drec',e.drec);s('mtr-status',e.status);document.getElementById('modal-mtr').classList.remove('hidden');}
+function atualizarMtr(){const e=DB.mtr.find(x=>x.id===_editId);if(!e)return;Object.assign(e,{num:g('mtr-num'),demis:g('mtr-demis'),emp:g('mtr-emp'),transp:g('mtr-transp'),dest:g('mtr-dest'),residuo:g('mtr-residuo'),ibama:g('mtr-ibama'),qtd:g('mtr-qtd'),drec:g('mtr-drec'),status:g('mtr-status')});saveDB('mtr');closeModal('mtr');toast(`MTR ${e.num} atualizado!`,'success');renderPanel(currentPanel);}
+
+function editRegMon(id){const r=DB.regmon.find(x=>x.id===id);if(!r)return;_editId=id;fillEmpSelects();document.getElementById('modal-regmon-title').textContent='Editar registro de visita';document.getElementById('btn-salvar-regmon').textContent='Salvar';document.getElementById('btn-salvar-regmon').onclick=atualizarRegMon;const s=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};s('regmon-emp',r.emp);s('regmon-data',r.data);s('regmon-tecnico',r.tecnico);s('regmon-tipo',r.tipo);s('regmon-obs',r.obs);s('regmon-statusgeral',r.statusgeral||'Conforme');['ck-licenca','ck-efluente','ck-poco','ck-residuos','ck-mtr','ck-fotografia'].forEach(ckid=>{const el=document.getElementById(ckid);if(el)el.checked=(r.itens||[]).includes(ckid);});document.getElementById('modal-regmon').classList.remove('hidden');}
+function atualizarRegMon(){const r=DB.regmon.find(x=>x.id===_editId);if(!r)return;r.emp=g('regmon-emp');r.data=g('regmon-data');r.tecnico=g('regmon-tecnico');r.tipo=g('regmon-tipo');r.obs=g('regmon-obs');r.statusgeral=g('regmon-statusgeral');r.itens=['ck-licenca','ck-efluente','ck-poco','ck-residuos','ck-mtr','ck-fotografia'].filter(id=>document.getElementById(id)?.checked);saveDB('regmon');closeModal('regmon');toast('Registro atualizado!','success');renderRegistrosVisita();}
+
+/* SAVE — apaga campos apos cadastrar */
+function salvarEmp(){if(!g('emp-nome')||!g('emp-cnpj')||!g('emp-resp')||!g('emp-end')||!g('emp-mun')){toast('Preencha os campos obrigatorios (*)','error');return;}DB.emp.push({id:nextId('emp'),nome:g('emp-nome'),cnpj:g('emp-cnpj'),resp:g('emp-resp'),email:g('emp-email'),tel:g('emp-tel'),end:g('emp-end'),mun:g('emp-mun'),uf:g('emp-uf'),cep:g('emp-cep'),nlic:g('emp-nlic'),tlic:g('emp-tlic'),demis:g('emp-demis'),dvenc:g('emp-dvenc'),status:g('emp-status'),tipoAgua:g('emp-tipo-agua'),outorga:g('emp-outorga'),efluente:g('emp-efluente'),tipoEfluente:g('emp-tipo-efluente'),reuso:g('emp-reuso'),corpoReceptor:g('emp-corpo-receptor')});saveDB('emp');const nome=DB.emp.at(-1).nome;closeModal('emp');toast(`"${nome}" cadastrado!`,'success');renderPanel(currentPanel);}
+
+function salvarPend(){if(!g('pend-emp')||!g('pend-desc')){toast('Preencha os campos obrigatorios (*)','error');return;}DB.pend.push({id:nextId('pend'),emp:g('pend-emp'),orgao:g('pend-orgao'),tipo:g('pend-tipo'),desc:g('pend-desc'),dabertura:g('pend-dabertura'),prazo:g('pend-prazo'),status:g('pend-status'),resp:g('pend-resp'),obs:g('pend-obs')});saveDB('pend');closeModal('pend');document.getElementById('badge-pend').textContent=DB.pend.filter(e=>e.status!=='Concluido').length;toast('Pendencia registrada!','success');renderPanel(currentPanel);}
+
+function salvarAnal(){if(!g('anal-emp')){toast('Selecione o empreendimento','error');return;}DB.anal.push({id:nextId('anal'),emp:g('anal-emp'),tipo:g('anal-tipo'),params:g('anal-params'),period:g('anal-period'),ultima:g('anal-ultima'),lab:g('anal-lab'),laudo:g('anal-laudo'),resultado:g('anal-resultado'),proxima:g('anal-proxima'),status:g('anal-status'),obs:g('anal-obs')});saveDB('anal');closeModal('anal');toast('Analise registrada!','success');renderPanel(currentPanel);}
+
+function salvarMtr(){if(!g('mtr-num')||!g('mtr-emp')){toast('Preencha os campos obrigatorios (*)','error');return;}DB.mtr.push({id:nextId('mtr'),num:g('mtr-num'),demis:g('mtr-demis'),emp:g('mtr-emp'),transp:g('mtr-transp'),dest:g('mtr-dest'),residuo:g('mtr-residuo'),ibama:g('mtr-ibama'),qtd:g('mtr-qtd'),drec:g('mtr-drec'),status:g('mtr-status')});saveDB('mtr');closeModal('mtr');toast('MTR registrado!','success');renderPanel(currentPanel);}
+
+function salvarRegMon(){if(!g('regmon-emp')||!g('regmon-data')||!g('regmon-obs')){toast('Preencha os campos obrigatorios (*)','error');return;}const itens=['ck-licenca','ck-efluente','ck-poco','ck-residuos','ck-mtr','ck-fotografia'].filter(id=>document.getElementById(id)?.checked);DB.regmon.push({id:nextId('regmon'),emp:g('regmon-emp'),data:g('regmon-data'),tecnico:g('regmon-tecnico'),tipo:g('regmon-tipo'),obs:g('regmon-obs'),itens,statusgeral:g('regmon-statusgeral')});saveDB('regmon');closeModal('regmon');toast('Visita registrada!','success');renderDashboard();if(currentPanel==='monitoramento')renderRegistrosVisita();}
+
+function delItem(k,id){if(!confirm('Remover este registro?'))return;DB[k]=DB[k].filter(e=>e.id!==id);saveDB(k);renderPanel(currentPanel);toast('Registro removido.','success');}
+function toggleEfluenteFields(){const v=document.getElementById('emp-efluente')?.value,show=v==='Sim';['campo-tipo-efluente','campo-reuso','campo-corpo-receptor'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=show?'':'none';});}
+function calcProxima(){const u=document.getElementById('anal-ultima')?.value,p=document.getElementById('anal-period')?.value;if(!u||!p)return;const d=new Date(u);d.setMonth(d.getMonth()+({'Mensal':1,'Trimestral':3,'Semestral':6,'Anual':12}[p]||6));document.getElementById('anal-proxima').value=d.toISOString().split('T')[0];}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+function toast(msg,type='success'){const area=document.getElementById('toast-area');const el=document.createElement('div');el.className=`toast ${type}`;const ic=type==='success'?'✓':'✕',co=type==='success'?'var(--green)':'var(--red)';el.innerHTML=`<span style="color:${co};font-weight:700">${ic}</span> ${msg}`;area.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(12px)';el.style.transition='all .2s';setTimeout(()=>el.remove(),250);},3000);}
+
+/* DATE */
+function setDateLabel(){const n=new Date();document.getElementById('today-lbl').textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+(async()=>{
+  loadCfg();
+  if(SUPA_URL&&SUPA_KEY)await initSupabase();
+  try{const sess=JSON.parse(localStorage.getItem('geoamb_session')||'null');if(sess?.email){currentUser=sess;enterApp();return;}}catch(e){}
+  document.getElementById('auth-screen').style.display='flex';
+})();
+</script>
+</body>
+</html>
